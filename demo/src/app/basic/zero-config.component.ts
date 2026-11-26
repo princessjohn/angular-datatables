@@ -1,18 +1,19 @@
 import { Component } from '@angular/core';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-zero-config',
-    templateUrl: 'zero-config.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-zero-config',
+  templateUrl: './zero-config.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
 export class ZeroConfigComponent {
-
-  pageTitle = 'Zero configuration';
-  mdIntro = 'assets/docs/basic/zero-config/intro.md';
-  mdHTML = 'assets/docs/basic/zero-config/source-html.md';
-  mdTSV1 = 'assets/docs/basic/zero-config/source-ts.md';
-
-
+  readonly pageTitle = 'Zero configuration';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/basic/zero-config/intro.md',
+    html: 'assets/docs/basic/zero-config/source-html.md',
+    ts: 'assets/docs/basic/zero-config/source-ts.md'
+  };
 }

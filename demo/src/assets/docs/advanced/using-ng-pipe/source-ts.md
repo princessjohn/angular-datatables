@@ -1,47 +1,28 @@
 ```typescript
+import { Component, inject } from '@angular/core';
 import { CurrencyPipe, UpperCasePipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { ADTSettings } from 'angular-datatables/src/models/settings';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
+
+// The options type that the `datatable` directive accepts.
+type ADTSettings = DataTableDirective['dtOptions'];
 
 @Component({
   selector: 'app-using-ng-pipe',
-  templateUrl: './using-ng-pipe.component.html'
+  templateUrl: './using-ng-pipe.component.html',
+  imports: [DataTablesModule],
+  providers: [CurrencyPipe, UpperCasePipe]
 })
-export class UsingNgPipeComponent implements OnInit {
+export class UsingNgPipeComponent {
+  private readonly upperCase = inject(UpperCasePipe);
+  private readonly currency = inject(CurrencyPipe);
 
-  constructor(
-    private pipeInstance: UpperCasePipe,
-    public pipeCurrencyInstance: CurrencyPipe
-  ) { }
-
-  dtOptions: ADTSettings = {};
-
-  ngOnInit(): void {
-
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [
-        {
-          title: 'Id (Money)',
-          data: 'id',
-          ngPipeInstance: this.pipeCurrencyInstance,
-          ngPipeArgs: ['USD','symbol']
-        },
-        {
-          title: 'First name',
-          data: 'firstName',
-          ngPipeInstance: this.pipeInstance
-        },
-        {
-          title: 'Last name',
-          data: 'lastName',
-          ngPipeInstance: this.pipeInstance
-        }
-      ]
-    };
-
-  }
-
+  readonly dtOptions: ADTSettings = {
+    ajax: 'data/data.json',
+    columns: [
+      { title: 'Id (Money)', data: 'id', ngPipeInstance: this.currency, ngPipeArgs: ['USD', 'symbol'] },
+      { title: 'First name', data: 'firstName', ngPipeInstance: this.upperCase },
+      { title: 'Last name', data: 'lastName', ngPipeInstance: this.upperCase }
+    ]
+  };
 }
-
 ```

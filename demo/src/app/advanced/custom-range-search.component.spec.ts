@@ -1,51 +1,34 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { By } from '@angular/platform-browser';
 import { CustomRangeSearchComponent } from './custom-range-search.component';
-import { FormsModule } from '@angular/forms';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<CustomRangeSearchComponent>, component: null| CustomRangeSearchComponent = null;
 
 describe('CustomRangeSearchComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        CustomRangeSearchComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(CustomRangeSearchComponent);
+      imports: [CustomRangeSearchComponent],
+      providers: demoTestProviders
+    }).createComponent(CustomRangeSearchComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Custom filtering - Range search"', waitForAsync(() => {
+  it('should have title "Custom filtering - Range search"', () => {
     const app = fixture.debugElement.componentInstance as CustomRangeSearchComponent;
     expect(app.pageTitle).toBe('Custom filtering - Range search');
-  }));
+  });
 
   it('should have data filtered when min, max values change', async () => {
     const app = fixture.componentInstance as CustomRangeSearchComponent;
@@ -56,8 +39,8 @@ describe('CustomRangeSearchComponent', () => {
     expect(dir).toBeTruthy();
     const instance = await dir.dtInstance;
 
-    const inputFieldMin: HTMLInputElement = fixture.nativeElement.querySelector('input[name="min"]');
-    const inputFieldMax: HTMLInputElement = fixture.nativeElement.querySelector('input[name="max"]');
+    const inputFieldMin: HTMLInputElement = fixture.nativeElement.querySelector('input#min');
+    const inputFieldMax: HTMLInputElement = fixture.nativeElement.querySelector('input#max');
 
     //  # Test 1
 

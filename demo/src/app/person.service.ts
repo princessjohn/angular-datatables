@@ -1,15 +1,11 @@
-import { Injectable } from '@angular/core';
-
-import { Person } from './person';
+import { Service } from '@angular/core';
 
 import data from '../data/data.json';
+import { Person } from './person';
 
-@Injectable()
+@Service()
 export class PersonService {
-  constructor() { }
-
-  getPerson(id: string): Person|undefined {
-    const persons: Person[] = data.data;
-    return persons.find(person => person?.id == parseInt(id));
+  getPerson(id: number): Person | undefined {
+    return data.data.find(person => person.id === id);
   }
 }

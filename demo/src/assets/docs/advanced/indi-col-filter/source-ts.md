@@ -1,50 +1,35 @@
 ```typescript
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-
-import { DataTableDirective } from 'angular-datatables';
+import { Component, viewChild } from '@angular/core';
 import { Config } from 'datatables.net';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
 
 @Component({
   selector: 'app-individual-column-filtering',
-  templateUrl: 'individual-column-filtering.component.html'
+  templateUrl: './individual-column-filtering.component.html',
+  imports: [DataTablesModule]
 })
-export class IndividualColumnFilteringComponent implements OnInit, AfterViewInit {
+export class IndividualColumnFilteringComponent {
+  private readonly table = viewChild.required(DataTableDirective);
 
-  @ViewChild(DataTableDirective, {static: false})
-  datatableElement: DataTableDirective;
+  readonly filters = ['Search ID', 'Search first name', 'Search last name'];
 
-  dtOptions: Config = {};
+  readonly dtOptions: Config = {
+    ajax: 'data/data.json',
+    columns: [
+      { title: 'ID', data: 'id' },
+      { title: 'First name', data: 'firstName' },
+      { title: 'Last name', data: 'lastName' }
+    ]
+  };
 
-  ngOnInit(): void {
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
-  }
-
-  ngAfterViewInit(): void {
-    this.datatableElement.dtInstance.then(dtInstance => {
-      dtInstance.columns().every(function () {
-        const that = this;
-        $('input', this.footer()).on('keyup change', function () {
-          if (that.search() !== this['value']) {
-            that
-              .search(this['value'])
-              .draw();
-          }
-        });
-      });
+  searchColumn(index: number, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.table().dtInstance.then(dtInstance => {
+      const column = dtInstance.column(index);
+      if (column.search() !== value) {
+        column.search(value).draw();
+      }
     });
   }
 }
-
 ```

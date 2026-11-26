@@ -1,116 +1,79 @@
 ```typescript
-// demo-ng-template-ref.component.ts
-
-import { Component, Input, OnInit, Output } from "@angular/core";
-import { Subject } from "rxjs";
-import { IDemoNgComponentEventType } from "./demo-ng-template-ref-event-type";
-
-@Component({
-  selector: "app-demo-ng-template-ref",
-  templateUrl: "./demo-ng-template-ref.component.html",
-})
-export class DemoNgComponent implements OnInit {
-  constructor() {}
-
-  @Output()
-  emitter = new Subject<IDemoNgComponentEventType>();
-
-  @Input()
-  data = {};
-
-  ngOnInit(): void {}
-
-  onAction1() {
-    this.emitter.next({
-      cmd: "action1",
-      data: this.data,
-    });
-  }
-
-  ngOnDestroy() {
-    this.emitter.unsubscribe();
-  }
-}
-
 // demo-ng-template-ref-event-type.ts
-
 export interface IDemoNgComponentEventType {
   cmd: string;
   data: any;
 }
 
-// ng-template-ref.component.ts
+// demo-ng-template-ref.component.ts
+import { Component, input, output } from '@angular/core';
+import { IDemoNgComponentEventType } from './demo-ng-template-ref-event-type';
 
-import { AfterViewInit, Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { ADTSettings,  } from 'angular-datatables/src/models/settings';
+@Component({
+  selector: 'app-demo-ng-template-ref',
+  template: `<button type="button" (click)="onAction()">{{ actionText() }}</button>`
+})
+export class DemoNgComponent {
+  readonly data = input<any>({});
+  readonly actionText = input('Action 1');
+  readonly action = output<IDemoNgComponentEventType>();
+
+  onAction(): void {
+    this.action.emit({ cmd: 'action1', data: this.data() });
+  }
+}
+```
+
+```typescript
+// using-ng-template-ref.component.ts
+import { AfterViewInit, Component, OnDestroy, signal, TemplateRef, viewChild } from '@angular/core';
 import { Subject } from 'rxjs';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
 import { IDemoNgComponentEventType } from './demo-ng-template-ref-event-type';
 import { DemoNgComponent } from './demo-ng-template-ref.component';
+
+// The options type that the `datatable` directive accepts.
+type ADTSettings = DataTableDirective['dtOptions'];
 
 @Component({
   selector: 'app-using-ng-template-ref',
   templateUrl: './using-ng-template-ref.component.html',
+  imports: [DataTablesModule, DemoNgComponent]
 })
-export class UsingNgTemplateRefComponent implements OnInit, AfterViewInit {
+export class UsingNgTemplateRefComponent implements AfterViewInit, OnDestroy {
+  readonly message = signal('');
+  private readonly actionCell = viewChild.required<TemplateRef<unknown>>('demoNg');
 
-  constructor() { }
+  // The options need the template above, so they are sent once the view exists.
+  readonly dtTrigger = new Subject<ADTSettings>();
 
-  dtOptions: ADTSettings = {};
-  dtTrigger: Subject<ADTSettings> = new Subject<ADTSettings>();
-
-  @ViewChild('demoNg') demoNg: TemplateRef<DemoNgComponent>;
-  message = '';
-
-  ngOnInit(): void {
-    // use setTimeout as a hack to ensure the `demoNg` is usable in the datatables rowCallback function
-    setTimeout(() => {
-      const self = this;
-      this.dtOptions = {
-        ajax: 'data/data.json',
-        columns: [
-          {
-            title: 'ID',
-            data: 'id'
-          },
-          {
-            title: 'First name',
-            data: 'firstName',
-          },
-          {
-            title: 'Last name',
-            data: 'lastName'
-          },
-          {
-            title: 'Actions',
-            data: null,
-            defaultContent: '',
-            ngTemplateRef: {
-              ref: this.demoNg,
-              context: {
-                // needed for capturing events inside <ng-template>
-                captureEvents: self.onCaptureEvent.bind(self)
-              }
-            }
+  ngAfterViewInit(): void {
+    this.dtTrigger.next({
+      ajax: 'data/data.json',
+      columns: [
+        { title: 'ID', data: 'id' },
+        { title: 'First name', data: 'firstName' },
+        { title: 'Last name', data: 'lastName' },
+        {
+          title: 'Actions',
+          data: null,
+          defaultContent: '',
+          ngTemplateRef: {
+            ref: this.actionCell(),
+            // Lets the component inside the cell send events back to this one.
+            context: { captureEvents: (event: IDemoNgComponentEventType) => this.onCaptureEvent(event) }
           }
-        ]
-      };
+        }
+      ]
     });
   }
 
-  ngAfterViewInit() {
-    setTimeout(() => {
-      // race condition fails unit tests if dtOptions isn't sent with dtTrigger
-      this.dtTrigger.next(this.dtOptions);
-    }, 200);
-  }
-
-  onCaptureEvent(event: IDemoNgComponentEventType) {
-    this.message = `Event '${event.cmd}' with data '${JSON.stringify(event.data)}`;
-  }
-
   ngOnDestroy(): void {
-    // Do not forget to unsubscribe the event
     this.dtTrigger.unsubscribe();
+  }
+
+  private onCaptureEvent(event: IDemoNgComponentEventType): void {
+    this.message.set(`Event '${event.cmd}' with data '${JSON.stringify(event.data)}'`);
   }
 }
 ```

@@ -1,51 +1,34 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { By } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
 import { DtInstanceComponent } from './dt-instance.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<DtInstanceComponent>, component: null| DtInstanceComponent = null;
 
 describe('DtInstanceComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        DtInstanceComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(DtInstanceComponent);
+      imports: [DtInstanceComponent],
+      providers: demoTestProviders
+    }).createComponent(DtInstanceComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Finding DataTable instance"', waitForAsync(() => {
+  it('should have title "Finding DataTable instance"', () => {
     const app = fixture.debugElement.componentInstance as DtInstanceComponent;
     expect(app.pageTitle).toBe('Finding DataTable instance');
-  }));
+  });
 
   it('should retrieve Table instance', async () => {
     const app = fixture.componentInstance as DtInstanceComponent;

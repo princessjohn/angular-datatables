@@ -1,11 +1,9 @@
 ```html
-
-<!-- demo-ng-template-ref.component.html -->
-<div class="btn-group d-block text-center">
-  <button class="btn btn-sm btn-dark" (click)="onAction1()">Action 1</button>
-</div>
-
 <!-- using-ng-template-ref.component.html -->
-<table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="row-border hover"></table>
+<p>You clicked on: <strong>{{ message() }}</strong></p>
+<table datatable [dtTrigger]="dtTrigger" class="row-border hover"></table>
 
+<ng-template #demoNg let-data="adtData" let-send="captureEvents">
+  <app-demo-ng-template-ref [data]="data" (action)="send($event)" />
+</ng-template>
 ```

@@ -2,13 +2,22 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/app",
-    "module": "ES2015",
-    "baseUrl": "",
+    "module": "ES2022",
+    /* No path mapping here: it makes `ng serve` load a second copy of Angular (error NG0203). */
+    "paths": {}
   },
   "files": [
     "./main.ts"
   ],
   "exclude": [
     "**/*.spec.ts"
-  ]
+  ],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

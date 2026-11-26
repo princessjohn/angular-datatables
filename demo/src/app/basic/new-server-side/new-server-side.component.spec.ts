@@ -1,13 +1,7 @@
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { SecurityContext, NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables';
-import { AppRoutingModule } from 'app/app.routing';
-import { BaseDemoComponent } from 'app/base-demo/base-demo.component';
-import { MarkdownModule } from 'ngx-markdown';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 
 import { NewServerSideComponent } from './new-server-side.component';
+import { demoTestProviders } from '../../testing/demo-test-providers';
 
 describe('NewServerSideComponent', () => {
   let component: NewServerSideComponent;
@@ -15,20 +9,9 @@ describe('NewServerSideComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        NewServerSideComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        })],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(NewServerSideComponent);
+      imports: [NewServerSideComponent],
+      providers: demoTestProviders
+    }).createComponent(NewServerSideComponent);
 
     component = fixture.componentInstance;
 
@@ -40,8 +23,8 @@ describe('NewServerSideComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should have title "Server-side processing"', waitForAsync(() => {
+  it('should have title "Server-side processing"', () => {
     const app = fixture.debugElement.componentInstance as NewServerSideComponent;
     expect(app.pageTitle).toBe('Server-side processing');
-  }));
+  });
 });

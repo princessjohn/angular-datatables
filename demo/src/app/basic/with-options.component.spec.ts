@@ -1,53 +1,36 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 import { WithOptionsComponent } from './with-options.component';
-import { AppRoutingModule } from '../app.routing';
-import { NO_ERRORS_SCHEMA } from '@angular/compiler';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 let fixture: ComponentFixture<WithOptionsComponent>, component: null| WithOptionsComponent = null;
 
 describe('WithOptionsComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        WithOptionsComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        })],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(WithOptionsComponent);
+      imports: [WithOptionsComponent],
+      providers: demoTestProviders
+    }).createComponent(WithOptionsComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "With Options"', waitForAsync(() => {
+  it('should have title "With Options"', () => {
     const app = fixture.debugElement.componentInstance as WithOptionsComponent;
     expect(app.pageTitle).toBe('With Options');
-  }));
+  });
 
-  it('should have pagingType as "full_numbers"', waitForAsync(() => {
+  it('should have pagingType as "full_numbers"', () => {
     const app = fixture.debugElement.componentInstance as WithOptionsComponent;
     expect(app.dtOptions.pagingType).toBe('full_numbers');
-  }));
+  });
 
 });

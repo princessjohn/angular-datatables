@@ -1,13 +1,6 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
-import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 import { RerenderComponent } from './rerender.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
 
 
 let fixture: ComponentFixture<RerenderComponent>, component: null| RerenderComponent = null;
@@ -15,36 +8,24 @@ let fixture: ComponentFixture<RerenderComponent>, component: null| RerenderCompo
 describe('RerenderComponent', () => {
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        RerenderComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(RerenderComponent);
+      imports: [RerenderComponent],
+      providers: demoTestProviders
+    }).createComponent(RerenderComponent);
 
     component = fixture.componentInstance;
 
     fixture.detectChanges(); // initial binding
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Rerender"', waitForAsync(() => {
+  it('should have title "Rerender"', () => {
     const app = fixture.debugElement.componentInstance as RerenderComponent;
     expect(app.pageTitle).toBe('Rerender');
-  }));
+  });
 
   it('should recreate table when Rerender is clicked', async () => {
     const app = fixture.componentInstance as RerenderComponent;

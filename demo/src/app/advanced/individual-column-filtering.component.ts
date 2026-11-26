@@ -1,57 +1,46 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-
-import {DataTableDirective, DataTablesModule} from '../../../../lib';
+import { Component, viewChild } from '@angular/core';
 import { Config } from 'datatables.net';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
+
+import { DataTableDirective } from '../../../../lib';
+import { personColumns } from '../person-columns';
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-individual-column-filtering',
-    templateUrl: 'individual-column-filtering.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-individual-column-filtering',
+  templateUrl: './individual-column-filtering.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
-export class IndividualColumnFilteringComponent implements OnInit, AfterViewInit {
+export class IndividualColumnFilteringComponent {
+  readonly pageTitle = 'Individual column searching';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/indi-col-filter/intro.md',
+    html: 'assets/docs/advanced/indi-col-filter/source-html.md',
+    ts: 'assets/docs/advanced/indi-col-filter/source-ts.md',
+    tsV1: 'assets/docs/advanced/indi-col-filter/source-ts-dtv1.md'
+  };
 
-  pageTitle = 'Individual column searching';
-  mdIntro = 'assets/docs/advanced/indi-col-filter/intro.md';
-  mdHTML = 'assets/docs/advanced/indi-col-filter/source-html.md';
-  mdTS = 'assets/docs/advanced/indi-col-filter/source-ts.md';
-  mdTSV1 = 'assets/docs/advanced/indi-col-filter/source-ts-dtv1.md';
+  private readonly table = viewChild.required(DataTableDirective);
 
-  @ViewChild(DataTableDirective, {static: false})
-  datatableElement!: DataTableDirective;
+  protected readonly filters = [
+    { name: 'search-id', label: 'Search ID' },
+    { name: 'search-first-name', label: 'Search first name' },
+    { name: 'search-last-name', label: 'Search last name' }
+  ];
 
-  dtOptions: Config = {};
+  readonly dtOptions: Config = {
+    ajax: 'data/data.json',
+    columns: personColumns()
+  };
 
-  ngOnInit(): void {
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
-  }
-
-  ngAfterViewInit(): void {
-    this.datatableElement.dtInstance.then((dtInstance) => {
-      dtInstance.columns().every(function (this: any) {
-        // Use arrow function for events
-        const column = this;
-        $('input', column.footer()).on('keyup change', function () {
-          if (column.search() !== (this as HTMLInputElement).value) {
-            column
-              .search((this as HTMLInputElement).value)
-              .draw();
-          }
-        });
-      });
+  protected searchColumn(index: number, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.table().dtInstance.then(dtInstance => {
+      const column = dtInstance.column(index);
+      if (column.search() !== value) {
+        column.search(value).draw();
+      }
     });
   }
-
 }

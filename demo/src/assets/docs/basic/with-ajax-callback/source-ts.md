@@ -1,49 +1,35 @@
 ```typescript
+import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
 import { Config } from 'datatables.net';
-import { DataTablesResponse } from '../../datatables-response.model';
+import { DataTablesModule } from 'angular-datatables-v22';
+
+interface DataTablesResponse {
+  data: unknown[];
+  draw: number;
+  recordsFiltered: number;
+  recordsTotal: number;
+}
 
 @Component({
   selector: 'app-with-ajax-callback',
-  templateUrl: './with-ajax-callback.component.html'
+  templateUrl: './with-ajax-callback.component.html',
+  imports: [DataTablesModule]
 })
-export class WithAjaxCallbackComponent implements OnInit {
+export class WithAjaxCallbackComponent {
+  private readonly http = inject(HttpClient);
 
-  constructor(
-    private http: HttpClient
-  ) { }
-
-  dtOptions: Config = {};
-
-  ngOnInit(): void {
-    const that = this;
-    this.dtOptions = {
-      ajax: (dataTablesParameters: any, callback) => {
-        that.http
-          .post<DataTablesResponse>(
-            'https://xtlncifojk.eu07.qoddiapp.com/',
-            dataTablesParameters, {}
-          ).subscribe(resp => {
-            callback({
-              recordsTotal: resp.recordsTotal,
-              recordsFiltered: resp.recordsFiltered,
-              data: resp.data
-            });
-          });
-      },
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
-  }
+  readonly dtOptions: Config = {
+    ajax: (parameters: object, callback) => {
+      this.http
+        .post<DataTablesResponse>('https://example.com/api/data', parameters)
+        .subscribe(response => callback(response));
+    },
+    columns: [
+      { title: 'ID', data: 'id' },
+      { title: 'First name', data: 'firstName' },
+      { title: 'Last name', data: 'lastName' }
+    ]
+  };
 }
-
 ```

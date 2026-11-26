@@ -1,15 +1,14 @@
 ```html
-<form (submit)="filterById()">
+<form (submit)="filterById($event)">
   <label>
-    Min
-    <input type="number" name="min" id="min" [(ngModel)]="min" />
+    Min ID
+    <input type="number" [formField]="rangeForm.min" />
   </label>
   <label>
-    Max
-    <input type="number" name="max" id="max" [(ngModel)]="max" />
+    Max ID
+    <input type="number" [formField]="rangeForm.max" />
   </label>
-  <button class="btn btn-primary" type="submit">Filter by ID</button>
+  <button type="submit">Filter by ID</button>
 </form>
-<br />
 <table datatable [dtOptions]="dtOptions" class="row-border hover"></table>
 ```

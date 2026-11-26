@@ -1,40 +1,25 @@
-##### NPM
-
-You need to install its dependencies:
+### npm
 
 ```bash
-# If you want to export excel files
-npm install jszip --save
-# JS file
-npm install datatables.net-buttons --save
-# CSS file (replace `-dt` with the appropriate CSS library)
-npm install datatables.net-buttons-dt --save
+# JSZip is only needed for Excel export
+npm install jszip datatables.net-buttons@^3 datatables.net-buttons-dt@^3
 ```
-##### angular.json
 
-Add the dependencies in the scripts and styles attributes:
+### angular.json
 
-```json  
-{
-  "projects": {
-    "your-app-name": {
-      "architect": {
-        "build": {
-          "options": {
-            "styles": [
-              ...
-              "node_modules/datatables.net-buttons-dt/css/buttons.dataTables.min.css",
-            ],
-            "scripts": [
-              ...
-              "node_modules/jszip/dist/jszip.js",
-              "node_modules/datatables.net-buttons/js/dataTables.buttons.min.js",
-              "node_modules/datatables.net-buttons/js/buttons.colVis.min.js",
-              "node_modules/datatables.net-buttons/js/buttons.flash.min.js",
-              "node_modules/datatables.net-buttons/js/buttons.html5.min.js",
-              "node_modules/datatables.net-buttons/js/buttons.print.min.js",
-            ],
-            ...
-}
+Add these entries after the ones for DataTables, in `projects > your-app > architect > build > options`.
+
+```json
+"styles": [
+  "node_modules/datatables.net-buttons-dt/css/buttons.dataTables.min.css"
+],
+"scripts": [
+  "node_modules/jszip/dist/jszip.js",
+  "node_modules/datatables.net-buttons/js/dataTables.buttons.min.js",
+  "node_modules/datatables.net-buttons/js/buttons.colVis.min.js",
+  "node_modules/datatables.net-buttons/js/buttons.html5.min.js",
+  "node_modules/datatables.net-buttons/js/buttons.print.min.js"
+]
 ```
-> If you want to have the excel export functionnality, then you must import the jszip.js before the buttons.html5.js file.
+
+> For Excel export, `jszip.js` must come before `buttons.html5.min.js`.

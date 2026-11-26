@@ -1,36 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { Config } from 'datatables.net';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+
+import { personColumns } from '../person-columns';
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-with-ajax',
-    templateUrl: 'with-ajax.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-with-ajax',
+  templateUrl: './with-ajax.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
-export class WithAjaxComponent implements OnInit {
+export class WithAjaxComponent {
+  readonly pageTitle = 'Quickstart';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/basic/with-ajax/intro.md',
+    html: 'assets/docs/basic/with-ajax/source-html.md',
+    ts: 'assets/docs/basic/with-ajax/source-ts.md',
+    tsV1: 'assets/docs/basic/with-ajax/source-ts-dtv1.md'
+  };
 
-  pageTitle = 'Quickstart';
-  mdIntro = 'assets/docs/basic/with-ajax/intro.md';
-  mdHTML = 'assets/docs/basic/with-ajax/source-html.md';
-  mdTS = 'assets/docs/basic/with-ajax/source-ts.md';
-  mdTSV1 = 'assets/docs/basic/with-ajax/source-ts-dtv1.md';
-
-  dtOptions: Config = {};
-
-  ngOnInit(): void {
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
-  }
+  readonly dtOptions: Config = {
+    ajax: 'data/data.json',
+    columns: personColumns()
+  };
 }

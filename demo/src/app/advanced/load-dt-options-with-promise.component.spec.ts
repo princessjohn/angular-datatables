@@ -1,51 +1,34 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { By } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
 import { LoadDtOptionsWithPromiseComponent } from './load-dt-options-with-promise.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<LoadDtOptionsWithPromiseComponent>, component: null| LoadDtOptionsWithPromiseComponent = null;
 
 describe('LoadDtOptionsWithPromiseComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        LoadDtOptionsWithPromiseComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(LoadDtOptionsWithPromiseComponent);
+      imports: [LoadDtOptionsWithPromiseComponent],
+      providers: demoTestProviders
+    }).createComponent(LoadDtOptionsWithPromiseComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Load DT Options with Promise"', waitForAsync(() => {
+  it('should have title "Load DT Options with Promise"', () => {
     const app = fixture.debugElement.componentInstance as LoadDtOptionsWithPromiseComponent;
     expect(app.pageTitle).toBe('Load DT Options with Promise');
-  }));
+  });
 
   it('should render table from dtOptions as a Promise', async () => {
     const app = fixture.componentInstance as LoadDtOptionsWithPromiseComponent;

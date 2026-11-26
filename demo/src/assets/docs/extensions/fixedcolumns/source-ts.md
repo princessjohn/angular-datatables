@@ -1,95 +1,29 @@
 ```typescript
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import 'datatables.net-fixedcolumns-dt';
+import { DataTablesModule } from 'angular-datatables-v22';
 
 @Component({
   selector: 'app-fixed-columns-extension',
-  templateUrl: 'fixed-columns-extension.component.html'
+  templateUrl: './fixed-columns-extension.component.html',
+  imports: [DataTablesModule]
 })
-export class FixedColumnsExtensionComponent implements OnInit {
-
-  // Unfortunately this still requires `any` due to "types" issues in fixedcolumns
-  dtOptions: any = {};
-
-  ngOnInit(): void {
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      },
-      {
-        title: 'Last name',
-        data: 'lastName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }
-
+export class FixedColumnsExtensionComponent {
+  // `any` because the FixedColumns typings do not cover these options.
+  readonly dtOptions: any = {
+    ajax: 'data/data.json',
+    columns: [
+      { title: 'ID', data: 'id' },
+      { title: 'First name', data: 'firstName' },
+      // Repeated so the table is wide enough to scroll.
+      ...Array.from({ length: 16 }, () => ({ title: 'Last name', data: 'lastName' }))
     ],
-    // Make sure that scrollX is set to true for this to work!
+    // FixedColumns needs horizontal scrolling.
     scrollX: true,
     fixedColumns: {
-        left: 3,
-        right: 0
-      },
-    };
-  }
+      left: 3,
+      right: 0
+    }
+  };
 }
-
 ```

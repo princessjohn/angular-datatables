@@ -1,199 +1,286 @@
-/* You can add global styles to this file, and also import other style files */
+/* Colours come from printed data: blue ink on white paper, with the pale
+   green bands of continuous-feed listing paper marking alternate rows. */
+:root {
+  --paper: #ffffff;
+  --mist: #f6f9f8;
+  --ink: #14233b;
+  --muted: #4a5870;
+  --spruce: #11654e;
+  --greenbar: #e2f1e6;
+  --rule: #c9d6d0;
+  --alert: #9f2f27;
+  --alert-wash: #fbecea;
 
-html, body {
-  height: 100%;
+  --sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--spruce);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--spruce);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.loading {
+  padding: 2rem;
+}
+
+/* Page */
+
+.page {
+  max-width: 68rem;
+  padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 4rem;
+}
+
+h1,
+h2,
+h3 {
+  font-stretch: 112%;
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.875rem, 4vw, 2.625rem);
+  font-weight: 750;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+p,
+.page markdown > ul,
+.page markdown > ol {
+  max-width: 70ch;
+}
+
+.lede {
+  display: block;
+  max-width: 62ch;
+  font-size: 1.1875rem;
+}
+
+.lede p {
   margin: 0;
 }
 
-header, main, footer {
-  padding-left: 300px;
-}
+/* Controls */
 
-.waves-effect.waves-blue .waves-ripple {
-  background-color: #90caf9;
-}
-
-@media only screen and (max-width: 992px) {
-  header, main, footer {
-    padding-left: 0;
-  }
-}
-
-.top-banner {
-  min-height: 120px !important;
-}
-
-.banner {
-  background-color: #2196f3;
-}
-
-.banner .header {
-  color: #FFF;
-}
-
-.banner h1 {
-  margin-top: 16px;
-}
-
-.banner .row {
-  margin-bottom: 0;
-}
-
-.header {
-  color: #2196f3;
-}
-
-.caption {
-  font-size: 1.25rem;
-  font-weight: 300;
-}
-
-.container {
-  width: 90%;
-}
-
-/* Footer */
-footer.page-footer {
-  padding-top: 0;
-  margin-top: 5px;
-  background-color: #2196f3;
-}
-
-.footer-copyright {
-  font-weight: 400 !important;
-}
-
-/* Tabs */
-
-.tabs {
-  overflow: hidden;
-}
-
-.tabs .tab a {
-  color: white;
-}
-
-.tabs .tab a:hover {
-  color: rgba(144, 202, 249, 0.6);
-}
-
-.tabs .tab a.active {
-  color: #90caf9;
-}
-
-.tabs .indicator {
-  background-color: #2196f3;
-}
-
-.anchor-links {
-  text-align: center;
-}
-
-.showcase-tabs {
-  margin-bottom: 20px;
-}
-
-/* blockquote */
-
-blockquote {
-  background-color: rgba(144, 202, 249, 0.6);
-  padding: 5px;
-  color: #666;
-  margin: 20px 0;
-  border-left: solid 5px #2196f3;
-}
-
-/* Revert DataTables styles, as Materialize override some default styles... */
-
-.dataTables_wrapper label {
-  font-size: 1rem;
-  color: #000;
-}
-
-.dataTables_wrapper select {
-  display: inline;
-  border: 1px solid #000;
-  border-radius: 0;
-  padding: 0;
-  width: inherit;
-  height: inherit;
-}
-
-.dataTables_wrapper .dataTables_filter input[type="search"] {
-  border: 1px solid #000;
-  height: inherit;
-  width: inherit;
-  font-size: inherit;
-  margin: 0 0 0 0.5em;
+.button {
   display: inline-block;
-  background-color: #FFF;
-  visibility: visible !important;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--spruce);
+  border-radius: 4px;
+  background: var(--spruce);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.dataTables_empty {
-    display: none;
+.button:hover {
+  border-color: var(--ink);
+  background: var(--ink);
 }
 
-/** copy to clipboard button css */
+.button--quiet {
+  background: transparent;
+  color: var(--spruce);
+}
+
+.button--quiet:hover {
+  color: var(--paper);
+}
+
+.button--small {
+  padding: 0.15rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+input,
+select {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #6b7a8f;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.toolbar-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.toolbar-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Messages */
+
+.notice {
+  max-width: none;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--alert);
+  background: var(--alert-wash);
+}
+
+.notice--info {
+  border-color: var(--spruce);
+  background: var(--greenbar);
+}
+
+.result {
+  min-height: 1.55em;
+}
+
+/* Code */
+
+code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+}
+
+pre[class*='language-'],
+.record {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  overflow: auto;
+  border-radius: 6px;
+}
+
+pre[class*='language-'] code {
+  font-family: var(--mono);
+}
+
+.record {
+  background: var(--greenbar);
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--greenbar);
+}
+
+markdown blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  border-left: 4px solid var(--spruce);
+  background: var(--mist);
+}
 
 div.code-toolbar > .toolbar {
-  opacity: unset !important;
-  top: 0.5em !important;
-  right: 0.5em !important;
+  top: 0.5rem;
+  right: 0.5rem;
+  opacity: 1;
 }
 
-div.code-toolbar > .toolbar button {
-  color: black !important;
-  background-color: white !important;
-  padding: 4px !important;
-  font-size: 15px !important;
+div.code-toolbar > .toolbar > .toolbar-item > button {
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  cursor: pointer;
 }
 
-/* markdown library stuff */
-
-markdown h5:not(markdown.faqMarkdown) {
-  color: #2196f3;
+.faq .toolbar {
+  display: none;
 }
 
-
-/** Fixed columns css
-
-These classes are injected by fixed columns extensions
-and can be tweaked here to match the colors of headers and body
-to hide the scrolling element behind the fixed header.
-
-*/
-
-
-table.dataTable thead tr > .dtfc-fixed-left,
-table.dataTable thead tr > .dtfc-fixed-right,
-table.dataTable tfoot tr > .dtfc-fixed-left,
-table.dataTable tfoot tr > .dtfc-fixed-right {
-  top: 0;
-  bottom: 0;
-  z-index: 3;
-  background-color: white;
+.faq h2 {
+  max-width: 70ch;
+  font-size: 1.1875rem;
 }
 
-table.dataTable tbody tr > .dtfc-fixed-left,
-table.dataTable tbody tr > .dtfc-fixed-right {
-  z-index: 1;
-  background-color: white;
+/* DataTables */
+
+.dt-container {
+  font-size: 0.9375rem;
 }
 
-div.dtfc-left-top-blocker,
-div.dtfc-right-top-blocker {
-  background-color: white;
+table.dataTable {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Dt v2 CSS messed up some stuff */
-.dt-search input {
-  width: 200px !important;
-  height: 20px !important;
+table.dataTable > thead > tr > th,
+table.dataTable > thead > tr > td {
+  border-bottom: 2px solid var(--ink);
 }
 
-select.dt-input {
-  display: inline-block !important;
-  width: 60px;
-  height: 40px;
+/* Green bars. DataTables paints stripes with box-shadow, so the cell
+   background is what shows through on tables without the `stripe` class. */
+table.dataTable > tbody > tr:nth-child(odd) > * {
+  background-color: var(--greenbar);
+}
+
+table.dataTable > tbody > tr:nth-child(even) > * {
+  background-color: var(--paper);
+}
+
+table.dataTable > tfoot input {
+  width: 100%;
+  min-width: 6rem;
+}
+
+/* Wide tables scroll inside their own panel, not the whole page. */
+[role='tabpanel'],
+.live {
+  overflow-x: auto;
+}
+
+/* Keep each sort arrow next to its column name. */
+table.dataTable > thead .dt-column-title {
+  flex-grow: 0;
+}
+
+.dt-buttons {
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  pre[class*='language-'] {
+    padding-top: 2.75rem;
+  }
 }

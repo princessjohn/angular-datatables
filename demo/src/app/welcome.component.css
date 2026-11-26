@@ -1,20 +1,41 @@
-.welcome-btn {
-  height: 140px;
-  padding: 10px;
+.hero-title {
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
-.feature-item {
-  text-align: center;
+.live {
+  margin: 2.5rem 0 3rem;
+  border-top: 3px solid var(--ink);
+  padding-top: 1rem;
 }
 
-.material-icons {
-  border-radius: 50%;
-  width: 80px;
-  height: 80px;
-  color: white;
-  background-color: #039be5;
-  margin-top: 10px;
-  margin-bottom: 4px;
-  font-size: 3em;
-  line-height: 1.8;
+.features {
+  margin: 0;
+}
+
+.features div {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.features div:nth-child(odd) {
+  background: var(--greenbar);
+}
+
+.features dt {
+  font-weight: 700;
+}
+
+.features dd {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .features div {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

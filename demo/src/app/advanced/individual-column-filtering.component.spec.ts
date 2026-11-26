@@ -1,63 +1,44 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { By } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
 import { IndividualColumnFilteringComponent } from './individual-column-filtering.component';
-import { Api } from 'datatables.net';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<IndividualColumnFilteringComponent>, component: null| IndividualColumnFilteringComponent = null;
 
-function applyValueToInput(inputElement: HTMLInputElement, value: string, table: Api) {
+/** Types into a footer box and lets the component apply the search. */
+async function applyValueToInput(inputElement: HTMLInputElement, value: string) {
   inputElement.value = value;
   inputElement.dispatchEvent(new Event('input'));
-  inputElement.dispatchEvent(new Event('change'));
-  table.draw();
+  await fixture.componentInstance['table']().dtInstance;
 }
 
 describe('IndividualColumnFilteringComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        IndividualColumnFilteringComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(IndividualColumnFilteringComponent);
+      imports: [IndividualColumnFilteringComponent],
+      providers: demoTestProviders
+    }).createComponent(IndividualColumnFilteringComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Individual column searching"', waitForAsync(() => {
+  it('should have title "Individual column searching"', () => {
     const app = fixture.debugElement.componentInstance as IndividualColumnFilteringComponent;
     expect(app.pageTitle).toBe('Individual column searching');
-  }));
+  });
 
   it('should filter contents acc. to column', async () => {
     const app = fixture.componentInstance as IndividualColumnFilteringComponent;
-    app.dtOptions.paging = false;
 
     await fixture.whenStable();
 
@@ -66,6 +47,7 @@ describe('IndividualColumnFilteringComponent', () => {
     expect(dir).toBeTruthy();
 
     const instance = await dir.dtInstance;
+    instance.page.len(-1).draw(); // count matches across all pages
 
     const inputFields = Array.from(fixture.nativeElement.querySelectorAll('input')) as HTMLInputElement[];
     const inputFieldID = inputFields.find(e => e.name == "search-id")!;
@@ -73,20 +55,20 @@ describe('IndividualColumnFilteringComponent', () => {
     const inputFieldLastName = inputFields.find(e => e.name == "search-last-name")!;
 
     // # Test 1
-    applyValueToInput(inputFieldID, '113', instance);
+    await applyValueToInput(inputFieldID, '113');
     expect(instance.rows({ page: 'current' }).count()).toBe(1);
 
     // # Test 2
 
     // reset prev. field
-    applyValueToInput(inputFieldID, '', instance);
-    applyValueToInput(inputFieldFirstName, 'Batman', instance);
+    await applyValueToInput(inputFieldID, '');
+    await applyValueToInput(inputFieldFirstName, 'Batman');
     expect(instance.rows({ page: 'current' }).count()).toBe(30);
 
     // # Test 3
     // reset prev. field
-    applyValueToInput(inputFieldFirstName, '', instance);
-    applyValueToInput(inputFieldLastName, 'Titi', instance);
+    await applyValueToInput(inputFieldFirstName, '');
+    await applyValueToInput(inputFieldLastName, 'Titi');
     expect(instance.rows({ page: 'current' }).count()).toBe(28);
 
   });

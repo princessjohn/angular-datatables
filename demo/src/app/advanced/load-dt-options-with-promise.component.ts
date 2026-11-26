@@ -1,34 +1,28 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Config } from 'datatables.net';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+import { firstValueFrom } from 'rxjs';
+
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-load-dt-options-with-promise',
-    templateUrl: 'load-dt-options-with-promise.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-load-dt-options-with-promise',
+  templateUrl: './load-dt-options-with-promise.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
-export class LoadDtOptionsWithPromiseComponent implements OnInit {
+export class LoadDtOptionsWithPromiseComponent {
+  readonly pageTitle = 'Load DT Options with Promise';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/load-dt-opt-with-promise/intro.md',
+    html: 'assets/docs/advanced/load-dt-opt-with-promise/source-html.md',
+    ts: 'assets/docs/advanced/load-dt-opt-with-promise/source-ts.md',
+    tsV1: 'assets/docs/advanced/load-dt-opt-with-promise/source-ts-dtv1.md'
+  };
 
-  pageTitle = 'Load DT Options with Promise';
-  mdIntro = 'assets/docs/advanced/load-dt-opt-with-promise/intro.md';
-  mdHTML = 'assets/docs/advanced/load-dt-opt-with-promise/source-html.md';
-  mdTS = 'assets/docs/advanced/load-dt-opt-with-promise/source-ts.md';
-  mdTSV1 = 'assets/docs/advanced/load-dt-opt-with-promise/source-ts-dtv1.md';
-
-  dtOptions!: Promise<Config>;
-
-  constructor(@Inject(HttpClient) private httpClient: HttpClient) {}
-
-  ngOnInit(): void {
-  this.dtOptions = this.httpClient.get<Config>('data/dtOptions.json')
-      .toPromise()
-      .catch(this.handleError);
-  }
-
-  private handleError(error: any): Promise<any> {
-    console.error('An error occurred', error); // for demo purposes only
-    return Promise.reject(error.message || error);
-  }
+  /** The `datatable` directive waits for this promise before it builds the table. */
+  readonly dtOptions: Promise<Config> = firstValueFrom(
+    inject(HttpClient).get<Config>('data/dtOptions.json')
+  );
 }

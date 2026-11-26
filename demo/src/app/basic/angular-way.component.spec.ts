@@ -1,49 +1,34 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { By } from '@angular/platform-browser';
 import { AngularWayComponent } from './angular-way.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<AngularWayComponent>, component: null| AngularWayComponent = null;
 
 describe('AngularWayComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        AngularWayComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        })],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(AngularWayComponent);
+      imports: [AngularWayComponent],
+      providers: demoTestProviders
+    }).createComponent(AngularWayComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Angular way"', waitForAsync(() => {
+  it('should have title "Angular way"', () => {
     const app = fixture.debugElement.componentInstance as AngularWayComponent;
     expect(app.pageTitle).toBe('Angular way');
-  }));
+  });
 
   it('should have table populated via AJAX', async () => {
     const app = fixture.debugElement.componentInstance as AngularWayComponent;

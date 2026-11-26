@@ -1,22 +1,18 @@
 import { Component } from '@angular/core';
-import { Person } from '../person';
-import { Config } from 'datatables.net';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-server-side-angular-way',
-    templateUrl: 'server-side-angular-way.component.html',
-    styleUrls: ['server-side-angular-way.component.css'],
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-server-side-angular-way',
+  templateUrl: './server-side-angular-way.component.html',
+  imports: [BaseDemoComponent]
 })
 export class ServerSideAngularWayComponent {
-
-  pageTitle = 'Server side the Angular way';
-  mdIntro = 'assets/docs/basic/server-side-angular-way/intro.md';
-  mdHTML = 'assets/docs/basic/server-side-angular-way/source-html.md';
-  mdTSV1 = 'assets/docs/basic/server-side-angular-way/source-ts.md';
-
-  dtOptions: Config = {};
-  persons!: Person[];
+  readonly pageTitle = 'Server side the Angular way';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/basic/server-side-angular-way/intro.md',
+    html: 'assets/docs/basic/server-side-angular-way/source-html.md',
+    ts: 'assets/docs/basic/server-side-angular-way/source-ts.md'
+  };
 }

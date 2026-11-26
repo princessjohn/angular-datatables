@@ -1,6 +1,6 @@
-export class DataTablesResponse {
-  data!: any[];
-  draw!: number;
-  recordsFiltered!: number;
-  recordsTotal!: number;
+export interface DataTablesResponse {
+  data: unknown[];
+  draw: number;
+  recordsFiltered: number;
+  recordsTotal: number;
 }

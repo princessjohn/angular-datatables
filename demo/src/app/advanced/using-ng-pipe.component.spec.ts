@@ -1,57 +1,35 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
-import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { UsingNgPipeComponent } from './using-ng-pipe.component';
-import { UpperCasePipe, CurrencyPipe } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { Person } from '../person';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<UsingNgPipeComponent>, component: null| UsingNgPipeComponent = null;
 
 describe('UsingNgPipeComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        UsingNgPipeComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [
-        UpperCasePipe,
-        CurrencyPipe,
-        provideHttpClient(withInterceptorsFromDi())
-    ]
-}).createComponent(UsingNgPipeComponent);
+      imports: [UsingNgPipeComponent],
+      providers: demoTestProviders
+    }).createComponent(UsingNgPipeComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Using Angular Pipe"', waitForAsync(() => {
+  it('should have title "Using Angular Pipe"', () => {
     const app = fixture.debugElement.componentInstance as UsingNgPipeComponent;
     expect(app.pageTitle).toBe('Using Angular Pipe');
-  }));
+  });
 
   it('should have firstName, lastName columns have text in uppercase', async () => {
     const app = fixture.debugElement.componentInstance as UsingNgPipeComponent;

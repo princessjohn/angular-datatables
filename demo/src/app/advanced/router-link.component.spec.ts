@@ -1,55 +1,36 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
-import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { RouterLinkComponent } from './router-link.component';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
-import { DemoNgComponent } from './demo-ng-template-ref.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<RouterLinkComponent>, component: null| RouterLinkComponent = null, router!: Router;
 
 describe('RouterLinkComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        DemoNgComponent,
-        RouterLinkComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(RouterLinkComponent);
+      imports: [RouterLinkComponent],
+      providers: demoTestProviders
+    }).createComponent(RouterLinkComponent);
 
     component = fixture.componentInstance;
     router = TestBed.inject(Router);
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Router Link"', waitForAsync(() => {
+  it('should have title "Router Link"', () => {
     const app = fixture.debugElement.componentInstance as RouterLinkComponent;
     expect(app.pageTitle).toBe('Router Link');
-  }));
+  });
 
   it('should respond to button click event inside TemplateRef', async () => {
     await fixture.whenStable();
@@ -61,10 +42,10 @@ describe('RouterLinkComponent', () => {
     const rSpy = spyOn(router, 'navigate');
 
     const row: HTMLTableRowElement = fixture.nativeElement.querySelector('tbody tr:first-child');
-    const button = row.querySelector('button.btn-sm') as HTMLButtonElement;
+    const button = row.querySelector('button.button--small') as HTMLButtonElement;
     button.click();
 
-    expect(rSpy).toHaveBeenCalled();
+    expect(rSpy).toHaveBeenCalledOnceWith(['/person', 3]);
   });
 
 });

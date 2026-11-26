@@ -1,80 +1,58 @@
-import { AfterViewInit, Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, signal, TemplateRef, viewChild } from '@angular/core';
 import { Subject } from 'rxjs';
+
+import { ADTSettings } from '../../../../lib/src/models/settings';
+import { personColumns } from '../person-columns';
 import { IDemoNgComponentEventType } from './demo-ng-template-ref-event-type';
 import { DemoNgComponent } from './demo-ng-template-ref.component';
-import { ADTSettings } from '../../../../lib/src/models/settings';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-using-ng-template-ref',
-    templateUrl: './using-ng-template-ref.component.html',
-  imports:[BaseDemoComponent, DataTablesModule, DemoNgComponent]
+  selector: 'app-using-ng-template-ref',
+  templateUrl: './using-ng-template-ref.component.html',
+  imports: [BaseDemoComponent, DataTablesModule, DemoNgComponent]
 })
-export class UsingNgTemplateRefComponent implements OnInit, AfterViewInit {
+export class UsingNgTemplateRefComponent implements AfterViewInit, OnDestroy {
+  readonly pageTitle = 'Using Angular TemplateRef';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/using-ng-template-ref/intro.md',
+    html: 'assets/docs/advanced/using-ng-template-ref/source-html.md',
+    ts: 'assets/docs/advanced/using-ng-template-ref/source-ts.md'
+  };
 
-  constructor() { }
+  readonly message = signal('');
 
-  pageTitle = 'Using Angular TemplateRef';
-  mdIntro = 'assets/docs/advanced/using-ng-template-ref/intro.md';
-  mdHTML = 'assets/docs/advanced/using-ng-template-ref/source-html.md';
-  mdTS = 'assets/docs/advanced/using-ng-template-ref/source-ts.md';
+  private readonly actionCell = viewChild.required<TemplateRef<unknown>>('demoNg');
 
-  dtOptions: ADTSettings = {};
-  dtTrigger: Subject<ADTSettings> = new Subject<ADTSettings>();
+  /** The options need the template above, so they are sent once the view exists. */
+  readonly dtTrigger = new Subject<ADTSettings>();
 
-  @ViewChild('demoNg') demoNg!: TemplateRef<DemoNgComponent>;
-  message = '';
-
-  ngOnInit(): void {
-    // use setTimeout as a hack to ensure the `demoNg` is usable in the datatables rowCallback function
-    setTimeout(() => {
-      const self = this;
-      this.dtOptions = {
-        ajax: 'data/data.json',
-        columns: [
-          {
-            title: 'ID',
-            data: 'id'
-          },
-          {
-            title: 'First name',
-            data: 'firstName',
-          },
-          {
-            title: 'Last name',
-            data: 'lastName'
-          },
-          {
-            title: 'Actions',
-            data: null,
-            defaultContent: '',
-            ngTemplateRef: {
-              ref: this.demoNg,
-              context: {
-                // needed for capturing events inside <ng-template>
-                captureEvents: self.onCaptureEvent.bind(self)
-              }
-            }
+  ngAfterViewInit(): void {
+    this.dtTrigger.next({
+      ajax: 'data/data.json',
+      columns: [
+        ...personColumns(),
+        {
+          title: 'Actions',
+          data: null,
+          defaultContent: '',
+          ngTemplateRef: {
+            ref: this.actionCell(),
+            // Lets the component inside the cell send events back to this page.
+            context: { captureEvents: (event: IDemoNgComponentEventType) => this.onCaptureEvent(event) }
           }
-        ]
-      };
+        }
+      ]
     });
   }
 
-  ngAfterViewInit() {
-    setTimeout(() => {
-      // race condition fails unit tests if dtOptions isn't sent with dtTrigger
-      this.dtTrigger.next(this.dtOptions);
-    }, 200);
-  }
-
-  onCaptureEvent(event: IDemoNgComponentEventType) {
-    this.message = `Event '${event.cmd}' with data '${JSON.stringify(event.data)}`;
-  }
-
   ngOnDestroy(): void {
-    // Do not forget to unsubscribe the event
     this.dtTrigger.unsubscribe();
+  }
+
+  private onCaptureEvent(event: IDemoNgComponentEventType): void {
+    this.message.set(`Event '${event.cmd}' with data '${JSON.stringify(event.data)}'`);
   }
 }

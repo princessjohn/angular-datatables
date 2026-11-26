@@ -1,13 +1,7 @@
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { SecurityContext, NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables';
-import { AppRoutingModule } from 'app/app.routing';
-import { BaseDemoComponent } from 'app/base-demo/base-demo.component';
-import { MarkdownModule } from 'ngx-markdown';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 
 import { WithAjaxCallbackComponent } from './with-ajax-callback.component';
+import { demoTestProviders } from '../../testing/demo-test-providers';
 
 describe('WithAjaxCallbackComponent', () => {
   let component: WithAjaxCallbackComponent;
@@ -15,34 +9,23 @@ describe('WithAjaxCallbackComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        WithAjaxCallbackComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        })],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(WithAjaxCallbackComponent);
+      imports: [WithAjaxCallbackComponent],
+      providers: demoTestProviders
+    }).createComponent(WithAjaxCallbackComponent);
 
     component = fixture.componentInstance;
 
     fixture.detectChanges(); // initial binding
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "AJAX with callback"', waitForAsync(() => {
+  it('should have title "AJAX with callback"', () => {
     const app = fixture.debugElement.componentInstance as WithAjaxCallbackComponent;
     expect(app.pageTitle).toBe('AJAX with callback');
-  }));
+  });
 
 });

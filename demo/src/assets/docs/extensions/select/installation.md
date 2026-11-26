@@ -1,33 +1,18 @@
-##### NPM
-
-You need to install its dependencies:
+### npm
 
 ```bash
-# JS file
-npm install datatables.net-select --save
-# CSS file
-npm install datatables.net-select-dt --save
+npm install datatables.net-select@^3 datatables.net-select-dt@^3
 ```
 
-##### angular.json
+### angular.json
 
-Add the dependencies in the scripts and styles attributes:
+Add these entries after the ones for DataTables, in `projects > your-app > architect > build > options`.
 
 ```json
-{
-  "projects": {
-    "your-app-name": {
-      "architect": {
-        "build": {
-          "options": {
-            "styles": [
-              ...
-              "node_modules/datatables.net-select-dt/css/select.dataTables.css"
-            ],
-            "scripts": [
-              ...
-              "node_modules/datatables.net-select/js/dataTables.select.js"
-            ],
-            ...
-}
+"styles": [
+  "node_modules/datatables.net-select-dt/css/select.dataTables.min.css"
+],
+"scripts": [
+  "node_modules/datatables.net-select/js/dataTables.select.min.js"
+]
 ```

@@ -1,52 +1,36 @@
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, viewChildren } from '@angular/core';
 import { Config } from 'datatables.net';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule, DataTableDirective} from "../../../../lib";
+
+import { DataTableDirective } from '../../../../lib';
+import { personColumns } from '../person-columns';
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-multiple-tables',
-    templateUrl: 'multiple-tables.component.html',
-    imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-multiple-tables',
+  templateUrl: './multiple-tables.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
-export class MultipleTablesComponent implements OnInit {
+export class MultipleTablesComponent {
+  readonly pageTitle = 'Multiple tables in the same page';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/multiple-tables/intro.md',
+    html: 'assets/docs/advanced/multiple-tables/source-html.md',
+    ts: 'assets/docs/advanced/multiple-tables/source-ts.md',
+    tsV1: 'assets/docs/advanced/multiple-tables/source-ts-dtv1.md'
+  };
 
-  pageTitle = 'Multiple tables in the same page';
-  mdIntro = 'assets/docs/advanced/multiple-tables/intro.md';
-  mdHTML = 'assets/docs/advanced/multiple-tables/source-html.md';
-  mdTS = 'assets/docs/advanced/multiple-tables/source-ts.md';
-  mdTSV1 = 'assets/docs/advanced/multiple-tables/source-ts-dtv1.md';
+  readonly tables = viewChildren(DataTableDirective);
 
-  @ViewChildren(DataTableDirective)
-  dtElements!: QueryList<DataTableDirective>;
+  readonly firstOptions: Config = { ajax: 'data/data.json', columns: personColumns() };
+  readonly secondOptions: Config = { ajax: 'data/data1.json', columns: personColumns() };
 
-  dtOptions: Config[] = [];
-
-  displayToConsole(): void {
-    this.dtElements.forEach((dtElement: DataTableDirective, index: number) => {
-      dtElement.dtInstance.then((dtInstance: any) => {
+  protected displayToConsole(): void {
+    this.tables().forEach((table, index) => {
+      table.dtInstance.then(dtInstance => {
         console.log(`The DataTable ${index} instance ID is: ${dtInstance.table().node().id}`);
       });
     });
-  }
-
-  ngOnInit(): void {
-    this.dtOptions[0] = this.buildDtOptions('data/data.json');
-    this.dtOptions[1] = this.buildDtOptions('data/data1.json');
-  }
-
-  private buildDtOptions(url: string): Config {
-    return {
-      ajax: url,
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
   }
 }

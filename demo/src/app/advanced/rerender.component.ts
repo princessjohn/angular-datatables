@@ -1,61 +1,49 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, viewChild } from '@angular/core';
 import { Config } from 'datatables.net';
 import { Subject } from 'rxjs';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule, DataTableDirective} from "../../../../lib";
+
+import { DataTableDirective } from '../../../../lib';
+import { ADTSettings } from '../../../../lib/src/models/settings';
+import { personColumns } from '../person-columns';
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-rerender',
-    templateUrl: 'rerender.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-rerender',
+  templateUrl: './rerender.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
-export class RerenderComponent implements AfterViewInit, OnDestroy, OnInit {
+export class RerenderComponent implements AfterViewInit, OnDestroy {
+  readonly pageTitle = 'Rerender';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/rerender/intro.md',
+    html: 'assets/docs/advanced/rerender/source-html.md',
+    ts: 'assets/docs/advanced/rerender/source-ts.md',
+    tsV1: 'assets/docs/advanced/rerender/source-ts-dtv1.md'
+  };
 
-  pageTitle = 'Rerender';
-  mdIntro = 'assets/docs/advanced/rerender/intro.md';
-  mdHTML = 'assets/docs/advanced/rerender/source-html.md';
-  mdTS = 'assets/docs/advanced/rerender/source-ts.md';
-  mdTSV1 = 'assets/docs/advanced/rerender/source-ts-dtv1.md';
+  private readonly table = viewChild.required(DataTableDirective);
 
-
-  @ViewChild(DataTableDirective, {static: false})
-  dtElement!: DataTableDirective;
-
-  dtOptions: Config = {};
-
-  dtTrigger: Subject<any> = new Subject();
-
-  ngOnInit(): void {
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
-  }
+  readonly dtOptions: Config = {
+    ajax: 'data/data.json',
+    columns: personColumns()
+  };
+  readonly dtTrigger = new Subject<ADTSettings>();
 
   ngAfterViewInit(): void {
-    this.dtTrigger.next(null);
+    this.dtTrigger.next(this.dtOptions);
   }
 
   ngOnDestroy(): void {
-    // Do not forget to unsubscribe the event
     this.dtTrigger.unsubscribe();
   }
 
   rerender(): void {
-    this.dtElement.dtInstance.then(dtInstance => {
-      // Destroy the table first
+    this.table().dtInstance.then(dtInstance => {
+      // Destroy the table first, then trigger a new render.
       dtInstance.destroy();
-      // Call the dtTrigger to rerender again
-      this.dtTrigger.next(null);
+      this.dtTrigger.next(this.dtOptions);
     });
   }
 }

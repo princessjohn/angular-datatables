@@ -1,32 +1,18 @@
-##### NPM
-
-You need to install its dependencies:
+### npm
 
 ```bash
-# JS file
-npm install datatables.net-responsive --save
-# CSS file
-npm install datatables.net-responsive-dt --save
+npm install datatables.net-responsive@^3 datatables.net-responsive-dt@^3
 ```
-##### angular.json
 
-Add the dependencies in the scripts and styles attributes:
+### angular.json
+
+Add these entries after the ones for DataTables, in `projects > your-app > architect > build > options`.
 
 ```json
-{
-  "projects": {
-    "your-app-name": {
-      "architect": {
-        "build": {
-          "options": {
-            "styles": [
-              ...
-              "node_modules/datatables.net-responsive-dt/css/responsive.dataTables.css"
-            ],
-            "scripts": [
-              ...
-              "node_modules/datatables.net-responsive/js/dataTables.responsive.js"
-            ],
-            ...
-}
+"styles": [
+  "node_modules/datatables.net-responsive-dt/css/responsive.dataTables.min.css"
+],
+"scripts": [
+  "node_modules/datatables.net-responsive/js/dataTables.responsive.min.js"
+]
 ```

@@ -1,57 +1,34 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
-import { FormsModule } from '@angular/forms';
-import { UpperCasePipe } from '@angular/common';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
+import { DataTableDirective } from '../../../../lib';
 import { By } from '@angular/platform-browser';
 import { UsingNgTemplateRefComponent } from './using-ng-template-ref.component';
-import { DemoNgComponent } from './demo-ng-template-ref.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
+import { renderedTable } from '../testing/rendered-table';
 
 
 let fixture: ComponentFixture<UsingNgTemplateRefComponent>, component: null| UsingNgTemplateRefComponent = null;
 
 describe('UsingNgTemplateRefComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        UsingNgTemplateRefComponent,
-        DemoNgComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [
-        UpperCasePipe,
-        provideHttpClient(withInterceptorsFromDi())
-    ]
-}).createComponent(UsingNgTemplateRefComponent);
+      imports: [UsingNgTemplateRefComponent],
+      providers: demoTestProviders
+    }).createComponent(UsingNgTemplateRefComponent);
 
     component = fixture.componentInstance;
 
-    fixture.detectChanges(); // initial binding
+    await renderedTable(fixture);
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Using Angular TemplateRef"', waitForAsync(() => {
+  it('should have title "Using Angular TemplateRef"', () => {
     const app = fixture.debugElement.componentInstance as UsingNgTemplateRefComponent;
     expect(app.pageTitle).toBe('Using Angular TemplateRef');
-  }));
+  });
 
   it('should have firstName, lastName columns have text in uppercase', async () => {
     const app = fixture.debugElement.componentInstance as UsingNgTemplateRefComponent;
@@ -61,13 +38,14 @@ describe('UsingNgTemplateRefComponent', () => {
     const dir = query.injector.get(DataTableDirective);
     expect(dir).toBeTruthy();
 
-    expect(app.message).toBe('');
+    expect(app.message()).toBe('');
 
     const row: HTMLTableRowElement = fixture.nativeElement.querySelector('tbody tr:first-child');
-    const button = row.querySelector('button.btn-sm') as HTMLButtonElement;
+    const button = row.querySelector('button.button--small') as HTMLButtonElement;
     button.click();
 
-    expect(app.message).toBe(`Event 'action1' with data '{}`);
+    expect(app.message()).toContain("Event 'action1' with data");
+    expect(app.message()).toContain('"id":3');
 
   });
 

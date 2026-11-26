@@ -1,4 +1,4 @@
-<ng-template #preview>
+<app-base-demo [pageTitle]="pageTitle" [docs]="docs" [deprecated]="true">
   <table datatable [dtOptions]="dtOptions" [dtTrigger]="dtTrigger" class="row-border hover">
     <thead>
       <tr>
@@ -8,7 +8,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (person of persons; track person) {
+      @for (person of persons(); track $index) {
         <tr>
           <td>{{ person.id }}</td>
           <td>{{ person.firstName }}</td>
@@ -17,7 +17,4 @@
       }
     </tbody>
   </table>
-</ng-template>
-<app-base-demo [pageTitle]="pageTitle" [mdIntro]="mdIntro" [mdHTML]="mdHTML" [mdTSV1]="mdTSV1" [template]="preview"
-  [deprecated]="true">
 </app-base-demo>

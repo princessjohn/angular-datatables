@@ -1,32 +1,18 @@
-##### NPM
+### npm
 
-You need to install its dependencies:
 ```bash
-# JS file
-npm install datatables.net-colreorder --save
-# CSS file
-npm install datatables.net-colreorder-dt --save
+npm install datatables.net-colreorder@^2 datatables.net-colreorder-dt@^2
 ```
 
-##### angular.json
+### angular.json
 
-Add the dependencies in the scripts and styles attributes:
+Add these entries after the ones for DataTables, in `projects > your-app > architect > build > options`.
 
-```json  
-{
-  "projects": {
-    "your-app-name": {
-      "architect": {
-        "build": {
-          "options": {
-            "styles": [
-              ...
-              "node_modules/datatables.net-colreorder-dt/css/colReorder.dataTables.css"
-            ],
-            "scripts": [
-              ...
-              "node_modules/datatables.net-colreorder/js/dataTables.colReorder.js"
-            ],
-            ...
-}
+```json
+"styles": [
+  "node_modules/datatables.net-colreorder-dt/css/colReorder.dataTables.min.css"
+],
+"scripts": [
+  "node_modules/datatables.net-colreorder/js/dataTables.colReorder.min.js"
+]
 ```

@@ -1,47 +1,36 @@
 ```typescript
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
-import { DataTableDirective } from 'angular-datatables';
+import { Component, viewChildren } from '@angular/core';
 import { Config } from 'datatables.net';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
 
 @Component({
   selector: 'app-multiple-tables',
-  templateUrl: 'multiple-tables.component.html'
+  templateUrl: './multiple-tables.component.html',
+  imports: [DataTablesModule]
 })
-export class MultipleTablesComponent implements OnInit {
+export class MultipleTablesComponent {
+  private readonly tables = viewChildren(DataTableDirective);
 
-  @ViewChildren(DataTableDirective)
-  dtElements: QueryList<DataTableDirective>;
-
-  dtOptions: Config[] = [];
+  readonly firstOptions = this.buildOptions('data/data.json');
+  readonly secondOptions = this.buildOptions('data/data1.json');
 
   displayToConsole(): void {
-    this.dtElements.forEach((dtElement: DataTableDirective, index: number) => {
-      dtElement.dtInstance.then((dtInstance: any) => {
+    this.tables().forEach((table, index) => {
+      table.dtInstance.then(dtInstance => {
         console.log(`The DataTable ${index} instance ID is: ${dtInstance.table().node().id}`);
       });
     });
   }
 
-  ngOnInit(): void {
-    this.dtOptions[0] = this.buildDtOptions('data/data.json');
-    this.dtOptions[1] = this.buildDtOptions('data/data1.json');
-  }
-
-  private buildDtOptions(url: string): Config {
+  private buildOptions(url: string): Config {
     return {
       ajax: url,
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
+      columns: [
+        { title: 'ID', data: 'id' },
+        { title: 'First name', data: 'firstName' },
+        { title: 'Last name', data: 'lastName' }
+      ]
     };
   }
 }
-
 ```

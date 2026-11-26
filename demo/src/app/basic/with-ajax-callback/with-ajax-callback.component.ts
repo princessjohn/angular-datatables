@@ -1,55 +1,19 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { Config } from 'datatables.net';
-import { DataTablesResponse } from '../../datatables-response.model';
-import {BaseDemoComponent} from "../../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../../lib";
+import { Component } from '@angular/core';
+
+import { BaseDemoComponent } from '../../base-demo/base-demo.component';
+import { DemoDocs } from '../../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-with-ajax-callback',
-    templateUrl: './with-ajax-callback.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-with-ajax-callback',
+  templateUrl: './with-ajax-callback.component.html',
+  imports: [BaseDemoComponent]
 })
-export class WithAjaxCallbackComponent implements OnInit {
-
-  constructor(
-    private http: HttpClient
-  ) { }
-
-  pageTitle = 'AJAX with callback';
-  mdIntro = 'assets/docs/basic/with-ajax-callback/intro.md';
-  mdHTML = 'assets/docs/basic/with-ajax-callback/source-html.md';
-  mdTS = 'assets/docs/basic/with-ajax-callback/source-ts.md';
-  mdTSV1 = 'assets/docs/basic/with-ajax-callback/source-ts-dtv1.md';
-
-  dtOptions: Config = {};
-
-  ngOnInit(): void {
-    const that = this;
-    this.dtOptions = {
-      ajax: (dataTablesParameters: any, callback) => {
-        that.http
-          .post<DataTablesResponse>(
-            'https://xtlncifojk.eu07.qoddiapp.com/',
-            dataTablesParameters, {}
-          ).subscribe(resp => {
-            callback({
-              recordsTotal: resp.recordsTotal,
-              recordsFiltered: resp.recordsFiltered,
-              data: resp.data
-            });
-          });
-      },
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
-  }
+export class WithAjaxCallbackComponent {
+  readonly pageTitle = 'AJAX with callback';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/basic/with-ajax-callback/intro.md',
+    html: 'assets/docs/basic/with-ajax-callback/source-html.md',
+    ts: 'assets/docs/basic/with-ajax-callback/source-ts.md',
+    tsV1: 'assets/docs/basic/with-ajax-callback/source-ts-dtv1.md'
+  };
 }

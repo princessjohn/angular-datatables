@@ -1,41 +1,49 @@
 ```typescript
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, Injector, OnDestroy, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Config } from 'datatables.net';
 import { Subject } from 'rxjs';
-import { Person } from '../person';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
 
-import 'rxjs/add/operator/map';
+// The options type that the `datatable` directive accepts.
+type ADTSettings = DataTableDirective['dtOptions'];
+
+interface Person {
+  id: number;
+  firstName: string;
+  lastName: string;
+}
 
 @Component({
   selector: 'app-angular-way',
-  templateUrl: 'angular-way.component.html'
+  templateUrl: './angular-way.component.html',
+  imports: [DataTablesModule]
 })
-export class AngularWayComponent implements OnDestroy, OnInit {
+export class AngularWayComponent implements OnInit, OnDestroy {
+  private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
-  dtOptions: DataTables.Settings = {};
-  persons: Person[] = [];
-
-  // We use this trigger because fetching the list of persons can be quite long,
-  // thus we ensure the data is fetched before rendering
-  dtTrigger: Subject<any> = new Subject<any>();
-
-  constructor(private httpClient: HttpClient) { }
+  readonly persons = signal<Person[]>([]);
+  readonly dtOptions: Config = {
+    pagingType: 'full_numbers',
+    pageLength: 2
+  };
+  // Renders the table on demand, after the rows are in the DOM.
+  readonly dtTrigger = new Subject<ADTSettings>();
 
   ngOnInit(): void {
-    this.dtOptions = {
-      pagingType: 'full_numbers',
-      pageLength: 2
-    };
-    this.httpClient.get<Person[]>('data/data.json')
-      .subscribe(data => {
-        this.persons = (data as any).data;
-        // Calling the DT trigger to manually render the table
-        this.dtTrigger.next();
+    this.http
+      .get<{ data: Person[] }>('data/data.json')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(response => {
+        this.persons.set(response.data);
+        afterNextRender(() => this.dtTrigger.next(this.dtOptions), { injector: this.injector });
       });
   }
 
   ngOnDestroy(): void {
-    // Do not forget to unsubscribe the event
     this.dtTrigger.unsubscribe();
   }
 }

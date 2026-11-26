@@ -1,76 +1,90 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
-import { DtVersionService } from '../dt-version.service';
-import { Subscription } from 'rxjs';
+import { Component, computed, ElementRef, inject, input, linkedSignal, signal, viewChildren } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MarkdownComponent } from 'ngx-markdown';
-import {NgTemplateOutlet} from "@angular/common";
 
-// needed to re-init tabs on route change
-declare var $: JQueryStatic;
+import { DtVersionService } from '../dt-version.service';
+import { DemoDocs } from './demo-docs';
 
+type TabId = 'preview' | 'install' | 'html' | 'ts';
+
+interface Tab {
+  id: TabId;
+  label: string;
+  /** Markdown file for the tab. The preview tab has none. */
+  src?: string;
+}
+
+/**
+ * Layout shared by the example pages: title, description and tabs for the live
+ * preview and its source. Put the preview between the opening and closing tags.
+ */
 @Component({
-    selector: 'app-base-demo',
-    templateUrl: './base-demo.component.html',
-    styleUrls: ['./base-demo.component.css'],
-    // standalone: false,
-  imports: [MarkdownComponent, NgTemplateOutlet]
+  selector: 'app-base-demo',
+  templateUrl: './base-demo.component.html',
+  styleUrl: './base-demo.component.css',
+  imports: [MarkdownComponent, RouterLink],
+  host: {
+    '(window:scroll)': 'onScroll()'
+  }
 })
-export class BaseDemoComponent implements OnInit, OnDestroy {
+export class BaseDemoComponent {
+  readonly pageTitle = input.required<string>();
+  readonly docs = input.required<DemoDocs>();
+  readonly deprecated = input(false);
 
-  @Input() pageTitle = '';
+  protected readonly dtVersion = inject(DtVersionService).version;
 
-  @Input() mdIntro = '';
+  protected readonly tabs = computed<Tab[]>(() => {
+    const docs = this.docs();
+    const v2 = this.dtVersion() === 'v2';
+    const install = v2 ? docs.install : (docs.installV1 ?? docs.install);
+    const ts = v2 ? (docs.ts ?? docs.tsV1) : (docs.tsV1 ?? docs.ts);
 
-  @Input() mdInstall = '';
-  @Input() mdInstallV1 = '';
+    return [
+      { id: 'preview', label: 'Preview' },
+      ...(install ? [{ id: 'install', label: 'Installation', src: install } as const] : []),
+      { id: 'html', label: 'HTML', src: docs.html },
+      { id: 'ts', label: 'TypeScript', src: ts }
+    ];
+  });
 
-  @Input() mdHTML = '';
+  /** Stays on the chosen tab when the tab list changes, if that tab still exists. */
+  protected readonly activeId = linkedSignal<Tab[], TabId>({
+    source: this.tabs,
+    computation: (tabs, previous) =>
+      tabs.some(tab => tab.id === previous?.value) ? previous!.value : 'preview'
+  });
 
-  @Input() mdTS = '';
-  @Input() mdTSV1 = '';
+  protected readonly source = computed(() => this.tabs().find(tab => tab.id === this.activeId())?.src);
 
-  @Input() template!: TemplateRef<any>;
+  protected readonly scrolled = signal(false);
+  private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 
-  @Input() deprecated = false;
+  /** Arrow, Home and End keys move between tabs. */
+  protected onTabKeydown(event: KeyboardEvent): void {
+    const tabs = this.tabs();
+    const current = tabs.findIndex(tab => tab.id === this.activeId());
+    const next = {
+      ArrowRight: (current + 1) % tabs.length,
+      ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    }[event.key];
 
-  dtVersion: 'v2'|'v1' = 'v2';
-  dtVersionSubscription$!: Subscription;
-
-  constructor(
-    private dtVersionService: DtVersionService
-  ) {}
-
-  ngOnInit() {
-    // Re-init tabs on route change
-
-    // Init back to top
-    this.initBackToTop();
-
-    this.dtVersionSubscription$ = this.dtVersionService.versionChanged$.subscribe(v => {
-      this.dtVersion = v;
-    });
-  }
-
-  private scrollCallback() {
-    if ($(this).scrollTop()) {
-      $('#toTop').fadeIn();
-    } else {
-      $('#toTop').fadeOut();
+    if (next === undefined) {
+      return;
     }
+    event.preventDefault();
+    this.activeId.set(tabs[next].id);
+    this.tabButtons()[next].nativeElement.focus();
   }
 
-  initBackToTop() {
-    // hide scroll button on page load
-    $(this.scrollCallback);
-    // scroll handler
-    $(window).on('scroll', this.scrollCallback);
-
-    $("#toTop").on('click', function () {
-      $("html, body").animate({ scrollTop: 0 }, 1000);
-    });
+  protected onScroll(): void {
+    this.scrolled.set(window.scrollY > 300);
   }
 
-  ngOnDestroy(): void {
-    this.dtVersionSubscription$?.unsubscribe();
+  protected scrollToTop(): void {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }
-
 }

@@ -1,20 +1,19 @@
-import { Component } from "@angular/core";
-import { Config } from "datatables.net";
-import {BaseDemoComponent} from "../../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../../lib";
+import { Component } from '@angular/core';
+
+import { BaseDemoComponent } from '../../base-demo/base-demo.component';
+import { DemoDocs } from '../../base-demo/demo-docs';
 
 @Component({
-    selector: "app-new-server-side",
-    templateUrl: "./new-server-side.component.html",
-    styleUrls: ["./new-server-side.component.css"],
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-new-server-side',
+  templateUrl: './new-server-side.component.html',
+  imports: [BaseDemoComponent]
 })
 export class NewServerSideComponent {
-  pageTitle = "Server-side processing";
-  mdIntro = "assets/docs/basic/new-server-side/intro.md";
-  mdHTML = "assets/docs/basic/new-server-side/source-html.md";
-  mdTS = "assets/docs/basic/new-server-side/source-ts.md";
-  mdTSV1 = "assets/docs/basic/new-server-side/source-ts-dtv1.md";
-
-  dtOptions: Config = {};
+  readonly pageTitle = 'Server-side processing';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/basic/new-server-side/intro.md',
+    html: 'assets/docs/basic/new-server-side/source-html.md',
+    ts: 'assets/docs/basic/new-server-side/source-ts.md',
+    tsV1: 'assets/docs/basic/new-server-side/source-ts-dtv1.md'
+  };
 }

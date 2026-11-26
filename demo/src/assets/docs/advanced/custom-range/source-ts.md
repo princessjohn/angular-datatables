@@ -1,64 +1,51 @@
 ```typescript
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-
-import { DataTableDirective } from 'angular-datatables';
+import { Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { Config } from 'datatables.net';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
 
-// Example from https://datatables.net/examples/plug-ins/range_filtering.html
 @Component({
   selector: 'app-custom-range-search',
-  templateUrl: 'custom-range-search.component.html'
+  templateUrl: './custom-range-search.component.html',
+  imports: [DataTablesModule, FormField]
 })
-export class CustomRangeSearchComponent implements OnDestroy, OnInit {
+export class CustomRangeSearchComponent implements OnInit, OnDestroy {
+  private readonly table = viewChild.required(DataTableDirective);
 
-  @ViewChild(DataTableDirective, {static: false})
-  datatableElement: DataTableDirective;
-  min: number;
-  max: number;
+  private readonly range = signal({ min: null as number | null, max: null as number | null });
+  readonly rangeForm = form(this.range);
 
-  dtOptions: Config = {};
+  readonly dtOptions: Config = {
+    ajax: 'data/data.json',
+    columns: [
+      { title: 'ID', data: 'id' },
+      { title: 'First name', data: 'firstName' },
+      { title: 'Last name', data: 'lastName' }
+    ]
+  };
+
+  // Keeps a row when its ID, the first column, is inside the range.
+  private readonly filterByRange = (_settings: unknown, row: string[]): boolean => {
+    const { min, max } = this.range();
+    const id = Number(row[0]);
+    const open = (bound: number | null): bound is null => bound === null || Number.isNaN(bound);
+    return (open(min) || id >= min) && (open(max) || id <= max);
+  };
 
   ngOnInit(): void {
-    // We need to call the $.fn.dataTable like this because DataTables typings do not have the "ext" property
-    $.fn['dataTable'].ext.search.push((settings: Config, data: any, dataIndex: number) => {
-      const id = parseFloat(data[0]) || 0; // use data for the id column
-      if ((isNaN(this.min) && isNaN(this.max)) ||
-        (isNaN(this.min) && id <= this.max) ||
-        (this.min <= id && isNaN(this.max)) ||
-        (this.min <= id && id <= this.max)) {
-        return true;
-      }
-      return false;
-    });
-
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
+    // DataTables typings do not declare the global `ext` property.
+    $.fn['dataTable'].ext.search.push(this.filterByRange);
   }
 
   ngOnDestroy(): void {
-    // We remove the last function in the global ext search array so we do not add the fn each time the component is drawn
-    // /!\ This is not the ideal solution as other components may add other search function in this array, so be careful when
-    // handling this global variable
-    $.fn['dataTable'].ext.search.pop();
+    // The search list is global, so remove exactly the function added above.
+    const filters: unknown[] = $.fn['dataTable'].ext.search;
+    filters.splice(filters.indexOf(this.filterByRange), 1);
   }
 
-  filterById(): boolean {
-    this.datatableElement.dtInstance.then(dtInstance => {
-      dtInstance.draw();
-    });
-    return false;
+  filterById(event: Event): void {
+    event.preventDefault();
+    this.table().dtInstance.then(dtInstance => dtInstance.draw());
   }
 }
-
 ```

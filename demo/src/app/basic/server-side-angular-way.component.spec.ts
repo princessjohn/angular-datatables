@@ -1,12 +1,6 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 import { ServerSideAngularWayComponent } from './server-side-angular-way.component';
-import { AppRoutingModule } from '../app.routing';
+import { demoTestProviders } from '../testing/demo-test-providers';
 
 
 let fixture: ComponentFixture<ServerSideAngularWayComponent>, component: null| ServerSideAngularWayComponent = null;
@@ -14,33 +8,22 @@ let fixture: ComponentFixture<ServerSideAngularWayComponent>, component: null| S
 describe('ServerSideAngularWayComponent', () => {
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        ServerSideAngularWayComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        })],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(ServerSideAngularWayComponent);
+      imports: [ServerSideAngularWayComponent],
+      providers: demoTestProviders
+    }).createComponent(ServerSideAngularWayComponent);
 
     component = fixture.componentInstance;
 
     fixture.detectChanges(); // initial binding
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Server side the Angular way"', waitForAsync(() => {
+  it('should have title "Server side the Angular way"', () => {
     const app = fixture.debugElement.componentInstance as ServerSideAngularWayComponent;
     expect(app.pageTitle).toBe('Server side the Angular way');
-  }));
+  });
 });

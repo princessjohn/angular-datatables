@@ -1,79 +1,60 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, TemplateRef, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+
+import { ADTSettings } from '../../../../lib/src/models/settings';
+import { personColumns } from '../person-columns';
 import { IDemoNgComponentEventType } from './demo-ng-template-ref-event-type';
 import { DemoNgComponent } from './demo-ng-template-ref.component';
-import { ADTSettings } from '../../../../lib/src/models/settings';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-router-link',
-    templateUrl: 'router-link.component.html',
-  imports:[BaseDemoComponent, DataTablesModule, DemoNgComponent]
+  selector: 'app-router-link',
+  templateUrl: './router-link.component.html',
+  imports: [BaseDemoComponent, DataTablesModule, DemoNgComponent]
 })
-export class RouterLinkComponent implements AfterViewInit, OnInit, OnDestroy {
+export class RouterLinkComponent implements AfterViewInit, OnDestroy {
+  readonly pageTitle = 'Router Link';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/router-link/intro.md',
+    html: 'assets/docs/advanced/router-link/source-html.md',
+    ts: 'assets/docs/advanced/router-link/source-ts.md',
+    tsV1: 'assets/docs/advanced/router-link/source-ts-dtv1.md'
+  };
 
-  pageTitle = 'Router Link';
-  mdIntro = 'assets/docs/advanced/router-link/intro.md';
-  mdHTML = 'assets/docs/advanced/router-link/source-html.md';
-  mdTSV1 = 'assets/docs/advanced/router-link/source-ts-dtv1.md';
-  mdTS = 'assets/docs/advanced/router-link/source-ts.md';
-  mdTSHeading = 'TypeScript';
+  private readonly router = inject(Router);
 
-  dtOptions: ADTSettings = {};
-  dtTrigger = new Subject<ADTSettings>();
+  private readonly actionCell = viewChild.required<TemplateRef<unknown>>('demoNg');
 
-  @ViewChild('demoNg') demoNg!: TemplateRef<DemoNgComponent>;
+  /** The options need the template above, so they are sent once the view exists. */
+  readonly dtTrigger = new Subject<ADTSettings>();
 
-  constructor(
-    private router: Router
-  ) { }
-
-  ngOnInit(): void {
-  }
-
-  ngAfterViewInit() {
-    const self = this;
-    // init here as we use ViewChild ref
-    this.dtOptions = {
+  ngAfterViewInit(): void {
+    this.dtTrigger.next({
       ajax: 'data/data.json',
       columns: [
-        {
-          title: 'ID',
-          data: 'id'
-        }, {
-          title: 'First name',
-          data: 'firstName'
-        }, {
-          title: 'Last name',
-          data: 'lastName'
-        },
+        ...personColumns(),
         {
           title: 'Action',
+          data: null,
           defaultContent: '',
           ngTemplateRef: {
-            ref: this.demoNg,
-            context: {
-              // needed for capturing events inside <ng-template>
-              captureEvents: self.onCaptureEvent.bind(self)
-            }
+            ref: this.actionCell(),
+            // Lets the component inside the cell send events back to this page.
+            context: { captureEvents: (event: IDemoNgComponentEventType) => this.onCaptureEvent(event) }
           }
         }
       ]
-    };
-
-    // race condition fails unit tests if dtOptions isn't sent with dtTrigger
-    setTimeout(() => {
-      this.dtTrigger.next(this.dtOptions);
-    }, 200);
-  }
-
-  onCaptureEvent(event: IDemoNgComponentEventType) {
-    this.router.navigate(["/person/" + event.data.id]);
+    });
   }
 
   ngOnDestroy(): void {
-    this.dtTrigger?.unsubscribe();
+    this.dtTrigger.unsubscribe();
+  }
+
+  private onCaptureEvent(event: IDemoNgComponentEventType): void {
+    this.router.navigate(['/person', event.data.id]);
   }
 }

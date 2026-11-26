@@ -1,14 +1,6 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { NO_ERRORS_SCHEMA, QueryList, SecurityContext } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { DataTableDirective, DataTablesModule } from 'angular-datatables-v20';
-import { MarkdownModule } from 'ngx-markdown';
-import { BaseDemoComponent } from '../base-demo/base-demo.component';
-import { AppRoutingModule } from '../app.routing';
-import { By } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 import { MultipleTablesComponent } from './multiple-tables.component';
+import { demoTestProviders } from '../testing/demo-test-providers';
 
 
 let fixture: ComponentFixture<MultipleTablesComponent>, component: null| MultipleTablesComponent = null;
@@ -16,42 +8,30 @@ let fixture: ComponentFixture<MultipleTablesComponent>, component: null| Multipl
 describe('MultipleTablesComponent', () => {
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-    declarations: [
-        BaseDemoComponent,
-        MultipleTablesComponent,
-        DataTableDirective
-    ],
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [AppRoutingModule,
-        RouterTestingModule,
-        DataTablesModule,
-        MarkdownModule.forRoot({
-            sanitize: SecurityContext.NONE
-        }),
-        FormsModule],
-    providers: [provideHttpClient(withInterceptorsFromDi())]
-}).createComponent(MultipleTablesComponent);
+      imports: [MultipleTablesComponent],
+      providers: demoTestProviders
+    }).createComponent(MultipleTablesComponent);
 
     component = fixture.componentInstance;
 
     fixture.detectChanges(); // initial binding
   });
 
-  it('should create the app', waitForAsync(() => {
+  it('should create the app', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
-  }));
+  });
 
-  it('should have title "Multiple tables in the same page"', waitForAsync(() => {
+  it('should have title "Multiple tables in the same page"', () => {
     const app = fixture.debugElement.componentInstance as MultipleTablesComponent;
     expect(app.pageTitle).toBe('Multiple tables in the same page');
-  }));
+  });
 
   it('should have two table instances in dtElements', async () => {
     const app = fixture.componentInstance as MultipleTablesComponent;
     await fixture.whenStable();
 
-    expect(app.dtElements.length).toBe(2);
+    expect(app.tables().length).toBe(2);
   });
 
 });

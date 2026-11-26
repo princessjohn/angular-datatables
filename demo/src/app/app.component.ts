@@ -1,68 +1,28 @@
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter, Subscription } from 'rxjs';
-import { DtVersionService } from './dt-version.service';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-declare var M: any; // Materialize namespace
+import { DtVersion, DtVersionService } from './dt-version.service';
+import { NAVIGATION } from './navigation';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],
-  standalone: false
+  styleUrl: './app.component.css',
+  imports: [NgOptimizedImage, RouterLink, RouterLinkActive, RouterOutlet],
+  host: {
+    '(document:keydown.escape)': 'menuOpen.set(false)'
+  }
 })
-export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
-  routerEventsSub$!: Subscription;
-  dtVersion: 'v2' | 'v1' = 'v2';
+export class AppComponent {
+  private readonly dtVersionService = inject(DtVersionService);
 
-  constructor(
-    private router: Router,
-    private dtVersionService: DtVersionService
-  ) {
-    this.dtVersion = dtVersionService.dtVersion;
-  }
+  protected readonly navigation = NAVIGATION;
+  protected readonly dtVersion = this.dtVersionService.version;
+  /** Only has an effect on narrow screens, where the navigation is a drawer. */
+  protected readonly menuOpen = signal(false);
 
-  ngOnInit(): void {
-    // Re-initialize tabs and collapsibles on route change
-    this.routerEventsSub$ = this.router.events
-      .pipe(filter(ev => ev instanceof NavigationEnd))
-      .subscribe(() => {
-        setTimeout(() => {
-          const tabsElems = document.querySelectorAll('ul.tabs');
-          if (tabsElems.length) M.Tabs.init(tabsElems);
-
-          const collapsibleElems = document.querySelectorAll('.collapsible');
-          if (collapsibleElems.length) M.Collapsible.init(collapsibleElems);
-        }, 100);
-      });
-  }
-
-  ngAfterViewInit(): void {
-    // Initialize sidenav
-    const sidenavElems = document.querySelectorAll('.sidenav');
-    if (sidenavElems.length) M.Sidenav.init(sidenavElems, { edge: 'left', draggable: true });
-
-    // Initialize dropdowns
-    const dropdownElems = document.querySelectorAll('.dt-version-button');
-    if (dropdownElems.length) {
-      M.Dropdown.init(dropdownElems, {
-        inDuration: 300,
-        outDuration: 225,
-        constrainWidth: true,
-        hover: false,
-        gutter: 14,
-        coverTrigger: false,
-        alignment: 'left'
-      });
-    }
-  }
-
-  onDTVersionChanged(v: 'v2' | 'v1') {
-    this.dtVersion = v;
-    this.dtVersionService.versionChanged$.next(v);
-  }
-
-  ngOnDestroy(): void {
-    this.routerEventsSub$?.unsubscribe();
+  protected selectVersion(version: string): void {
+    this.dtVersionService.version.set(version as DtVersion);
   }
 }

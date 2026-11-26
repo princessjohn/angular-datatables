@@ -1,39 +1,32 @@
 ```typescript
-import { Component, OnInit, ViewChild } from '@angular/core';
-
-import { DataTableDirective } from 'angular-datatables';
+import { AfterViewInit, Component, signal, viewChild } from '@angular/core';
 import { Config } from 'datatables.net';
+import { DataTableDirective, DataTablesModule } from 'angular-datatables-v22';
 
 @Component({
   selector: 'app-dt-instance',
-  templateUrl: 'dt-instance.component.html'
+  templateUrl: './dt-instance.component.html',
+  imports: [DataTablesModule]
 })
-export class DtInstanceComponent implements OnInit {
+export class DtInstanceComponent implements AfterViewInit {
+  private readonly table = viewChild.required(DataTableDirective);
 
-  @ViewChild(DataTableDirective, {static: false})
-  datatableElement: DataTableDirective;
+  readonly tableId = signal('');
+  readonly dtOptions: Config = {
+    ajax: 'data/data.json',
+    columns: [
+      { title: 'ID', data: 'id' },
+      { title: 'First name', data: 'firstName' },
+      { title: 'Last name', data: 'lastName' }
+    ]
+  };
 
-  dtOptions: Config = {};
-
-  displayToConsole(datatableElement: DataTableDirective): void {
-    datatableElement.dtInstance.then(dtInstance => console.log(dtInstance));
+  ngAfterViewInit(): void {
+    this.table().dtInstance.then(dtInstance => this.tableId.set(dtInstance.table().node().id));
   }
 
-  ngOnInit(): void {
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [{
-        title: 'ID',
-        data: 'id'
-      }, {
-        title: 'First name',
-        data: 'firstName'
-      }, {
-        title: 'Last name',
-        data: 'lastName'
-      }]
-    };
+  displayToConsole(): void {
+    this.table().dtInstance.then(dtInstance => console.log(dtInstance));
   }
 }
-
 ```

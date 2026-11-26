@@ -9,38 +9,35 @@
       "projectType": "application",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/demo",
+            "outputPath": {
+              "base": "dist/demo",
+              "browser": ""
+            },
             "index": "demo/src/index.html",
-            "main": "demo/src/main.ts",
             "tsConfig": "demo/src/tsconfig.app.json",
-            "polyfills": [
-              "zone.js"
-            ],
             "assets": [
               "demo/src/assets",
               "demo/src/data",
               "demo/src/favicon.png"
             ],
             "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css",
               "node_modules/datatables.net-dt/css/dataTables.dataTables.min.css",
               "node_modules/datatables.net-buttons-dt/css/buttons.dataTables.min.css",
               "node_modules/datatables.net-colreorder-dt/css/colReorder.dataTables.min.css",
+              "node_modules/datatables.net-fixedcolumns-dt/css/fixedColumns.dataTables.min.css",
               "node_modules/datatables.net-responsive-dt/css/responsive.dataTables.min.css",
               "node_modules/datatables.net-select-dt/css/select.dataTables.min.css",
-              "node_modules/materialize-css/dist/css/materialize.css",
+              "node_modules/@fontsource-variable/archivo/wdth.css",
+              "node_modules/@fontsource/jetbrains-mono/400.css",
+              "node_modules/prismjs/plugins/toolbar/prism-toolbar.css",
               "node_modules/prism-themes/themes/prism-material-dark.css",
-              "demo/src/styles.css",
-              "node_modules/prismjs/plugins/toolbar/prism-toolbar.css"
+              "demo/src/styles.css"
             ],
             "scripts": [
-              "node_modules/materialize-css/dist/js/materialize.js",
               "node_modules/jquery/dist/jquery.js",
               "node_modules/datatables.net/js/dataTables.js",
-              "node_modules/datatables.net-bs5/js/dataTables.bootstrap5.min.js",
               "node_modules/jszip/dist/jszip.js",
               "node_modules/datatables.net-buttons/js/dataTables.buttons.min.js",
               "node_modules/datatables.net-buttons/js/buttons.colVis.min.js",
@@ -49,8 +46,7 @@
               "node_modules/datatables.net-colreorder/js/dataTables.colReorder.min.js",
               "node_modules/datatables.net-responsive/js/dataTables.responsive.min.js",
               "node_modules/datatables.net-select/js/dataTables.select.min.js",
-              "node_modules/tether/dist/js/tether.js",
-              "node_modules/marked/marked.min.js",
+              "node_modules/marked/lib/marked.umd.js",
               "node_modules/prismjs/prism.js",
               "node_modules/prismjs/components/prism-typescript.min.js",
               "node_modules/prismjs/components/prism-javascript.min.js",
@@ -62,15 +58,14 @@
               "node_modules/prismjs/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js",
               "node_modules/datatables.net-fixedcolumns/js/dataTables.fixedColumns.js"
             ],
-            "vendorChunk": true,
             "extractLicenses": false,
-            "buildOptimizer": false,
             "sourceMap": true,
             "optimization": false,
             "namedChunks": true,
             "allowedCommonJsDependencies": [
               "jquery"
-            ]
+            ],
+            "browser": "demo/src/main.ts"
           },
           "configurations": {
             "production": {
@@ -78,14 +73,12 @@
               "outputHashing": "all",
               "sourceMap": false,
               "namedChunks": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true
+              "extractLicenses": true
             }
           }
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "options": {
             "buildTarget": "angular-datatables-demo:build"
           },
@@ -96,27 +89,21 @@
           }
         },
         "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "builder": "@angular/build:extract-i18n",
           "options": {
             "buildTarget": "angular-datatables-demo:build"
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:karma",
           "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
             "tsConfig": "demo/src/tsconfig.spec.json",
             "scripts": [
               "node_modules/jquery/dist/jquery.js",
-              "node_modules/tether/dist/js/tether.js",
               "node_modules/datatables.net/js/dataTables.min.js",
               "node_modules/jszip/dist/jszip.js",
               "node_modules/datatables.net-buttons/js/dataTables.buttons.js",
               "node_modules/datatables.net-buttons/js/buttons.colVis.js",
-              "node_modules/datatables.net-buttons/js/buttons.flash.js",
               "node_modules/datatables.net-buttons/js/buttons.html5.js",
               "node_modules/datatables.net-buttons/js/buttons.print.js",
               "node_modules/datatables.net-colreorder/js/dataTables.colReorder.js",
@@ -125,11 +112,16 @@
               "node_modules/datatables.net-fixedcolumns/js/dataTables.fixedColumns.js"
             ],
             "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/datatables.net-bs5/css/dataTables.bootstrap5.min.css",
+              "node_modules/datatables.net-dt/css/dataTables.dataTables.min.css",
               "node_modules/datatables.net-buttons-dt/css/buttons.dataTables.min.css",
+              "node_modules/datatables.net-colreorder-dt/css/colReorder.dataTables.min.css",
+              "node_modules/datatables.net-fixedcolumns-dt/css/fixedColumns.dataTables.min.css",
               "node_modules/datatables.net-responsive-dt/css/responsive.dataTables.min.css",
               "node_modules/datatables.net-select-dt/css/select.dataTables.min.css",
+              "node_modules/@fontsource-variable/archivo/wdth.css",
+              "node_modules/@fontsource/jetbrains-mono/400.css",
+              "node_modules/prismjs/plugins/toolbar/prism-toolbar.css",
+              "node_modules/prism-themes/themes/prism-material-dark.css",
               "demo/src/styles.css"
             ],
             "assets": [
@@ -152,7 +144,7 @@
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "builder": "@angular/build:ng-packagr",
           "options": {
             "project": "lib/ng-package.prod.json"
           },
@@ -178,7 +170,6 @@
         }
       }
     }
-
   },
   "schematics": {
     "@schematics/angular:component": {

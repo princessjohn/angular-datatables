@@ -1,30 +1,17 @@
-import { Component, OnInit } from '@angular/core';
-import { DtVersionService } from './dt-version.service';
-import { Subscription } from 'rxjs';
+import { Component, computed, inject } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 
+import { DtVersionService } from './dt-version.service';
+
 @Component({
-    selector: 'app-getting-started',
-    templateUrl: 'getting-started.component.html',
-    // standalone: false
-    imports: [ MarkdownComponent],
+  selector: 'app-getting-started',
+  templateUrl: './getting-started.component.html',
+  imports: [MarkdownComponent]
 })
-export class GettingStartedComponent implements OnInit {
+export class GettingStartedComponent {
+  private readonly dtVersion = inject(DtVersionService).version;
 
-  dtVersion: 'v2'|'v1' = 'v2';
-  dtVersionSubscription$!: Subscription;
-
-  mdV1 = 'assets/docs/get-started-dtv1.md';
-  md = 'assets/docs/get-started.md'
-
-  constructor(
-    private dtVersionService: DtVersionService
-  ) {}
-
-  ngOnInit() {
-    this.dtVersionSubscription$ = this.dtVersionService.versionChanged$.subscribe(v => {
-      this.dtVersion = v;
-    });
-  }
-
+  protected readonly guide = computed(() =>
+    this.dtVersion() === 'v2' ? 'assets/docs/get-started.md' : 'assets/docs/get-started-dtv1.md'
+  );
 }

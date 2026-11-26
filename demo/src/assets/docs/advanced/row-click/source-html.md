@@ -1,6 +1,4 @@
 ```html
-<blockquote>Please click on a row</blockquote>
-<p class="text-danger">You clicked on: <strong>{{ message }}</strong></p>
-<br />
+<p>You clicked on: <strong>{{ message() }}</strong></p>
 <table datatable [dtOptions]="dtOptions" class="row-border hover"></table>
 ```

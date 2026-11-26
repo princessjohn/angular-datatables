@@ -6,7 +6,7 @@ Node.js and npm are essential to Angular development.
 
 [Get it now](https://docs.npmjs.com/getting-started/installing-node) if it's not already installed on your machine.
 
-**Verify that you are running at least node `v18.19.x` and npm `10.2.x`**
+**Verify that you are running node `v22.22.3` or later (or `v24.15.0`+ / `v26`) and npm `10.x` or later**
 by running `node -v` and `npm -v` in a terminal/console window.
 Older versions produce errors.
 

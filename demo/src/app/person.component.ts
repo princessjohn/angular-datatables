@@ -1,34 +1,22 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { Location } from '@angular/common';
-import { Person } from './person';
+import { JsonPipe, Location } from '@angular/common';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+
 import { PersonService } from './person.service';
-import { CommonModule } from '@angular/common';
 
 @Component({
-    selector: 'app-person',
-    templateUrl: 'person.component.html',
-    providers: [PersonService],
-  imports: [
-    CommonModule // <-- Import CommonModule in the feature module
-  ],
-    // standalone: false
+  selector: 'app-person',
+  templateUrl: './person.component.html',
+  imports: [JsonPipe]
 })
-export class PersonComponent implements OnInit {
-  person!: Person;
+export class PersonComponent {
+  private readonly location = inject(Location);
+  private readonly personService = inject(PersonService);
 
-  constructor(
-    private route: ActivatedRoute,
-    private location: Location,
-    private personService: PersonService
-  ) { }
+  /** Bound from the `person/:id` route parameter. */
+  readonly id = input.required({ transform: numberAttribute });
+  protected readonly person = computed(() => this.personService.getPerson(this.id()));
 
-  ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    this.person = this.personService.getPerson(id!)!;
-  }
-
-  goBack(): void {
+  protected goBack(): void {
     this.location.back();
   }
 }

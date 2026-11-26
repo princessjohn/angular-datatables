@@ -1,54 +1,43 @@
-<div class="top-banner section banner">
-  <div class="container">
-    <div class="row">
-      <div class="col s12 m9">
-        <h3 class="header center-on-small-only">Angular DataTables</h3>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="container">
-  <!-- Caption -->
-  <p class="caption">
-    An Angular2+ library for building complex HTML tables using <a href="https://datatables.net/">DataTables</a> jQuery plug-in.
+<div class="page">
+  <h1 class="hero-title">Angular DataTables</h1>
+  <p class="lede">
+    An Angular library for sortable, searchable, paged HTML tables, built on the
+    <a href="https://datatables.net/">DataTables</a> jQuery plug-in.
   </p>
 
-  <markdown [src]="installMd"></markdown>
+  <!-- The library demonstrating itself. -->
+  <section class="live" aria-label="Live example">
+    <table datatable [dtOptions]="dtOptions" class="row-border hover"></table>
+  </section>
 
+  <h2>Install</h2>
+  <markdown [src]="installMd" />
+  <p>
+    Then follow the <a routerLink="/getting-started">installation guide</a> or open the
+    <a routerLink="/basic/with-ajax">quickstart</a>.
+  </p>
 
-  <!-- Features -->
-  <h5 class="header">Features:</h5>
-  <div class="section">
-    <div class="row">
-      <div class="col s12 m12 l12">
-        <div class="row">
-          <div class="col s12 m4 feature-item">
-            <i class="material-icons">download</i>
-            <h6>Quick Install</h6>
-          </div>
-          <div class="col s12 m4 feature-item">
-            <i class="material-icons">sync_alt</i>
-            <h6>Angular integration</h6>
-          </div>
-          <div class="col s12 m4 feature-item">
-            <i class="material-icons">dns</i>
-            <h6>Large dataset support</h6>
-          </div>
-          <div class="col s12 m4 feature-item">
-            <i class="material-icons">filter_alt</i>
-            <h6>Advanced Data Filter</h6>
-          </div>
-          <div class="col s12 m4 feature-item">
-            <i class="material-icons">extension</i>
-            <h6>Extensions support</h6>
-          </div>
-          <div class="col s12 m4 feature-item">
-            <i class="material-icons">lock_open</i>
-            <h6>MIT</h6>
-          </div>
-        </div>
-      </div>
+  <h2>What you get</h2>
+  <dl class="features">
+    <div>
+      <dt>Angular integration</dt>
+      <dd>Format cells with Angular pipes or your own templates.</dd>
     </div>
-  </div>
+    <div>
+      <dt>Large datasets</dt>
+      <dd>Server-side processing sends paging, sorting and search to your API.</dd>
+    </div>
+    <div>
+      <dt>Filtering</dt>
+      <dd>Search the whole table, single columns or a custom range.</dd>
+    </div>
+    <div>
+      <dt>Extensions</dt>
+      <dd>Add Buttons, ColReorder, FixedColumns, Responsive and Select.</dd>
+    </div>
+    <div>
+      <dt>Open source</dt>
+      <dd>Released under the MIT license.</dd>
+    </div>
+  </dl>
 </div>

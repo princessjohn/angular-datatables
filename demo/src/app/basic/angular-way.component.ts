@@ -1,47 +1,51 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, Injector, OnDestroy, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Subject } from 'rxjs';
-import { Person } from '../person';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Config } from 'datatables.net';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+import { Subject } from 'rxjs';
+
+import { ADTSettings } from '../../../../lib/src/models/settings';
+import { Person } from '../person';
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-angular-way',
-    templateUrl: 'angular-way.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-angular-way',
+  templateUrl: './angular-way.component.html',
+  imports: [BaseDemoComponent, DataTablesModule]
 })
-export class AngularWayComponent implements OnDestroy, OnInit {
+export class AngularWayComponent implements OnInit, OnDestroy {
+  readonly pageTitle = 'Angular way';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/basic/angular-way/intro.md',
+    html: 'assets/docs/basic/angular-way/source-html.md',
+    ts: 'assets/docs/basic/angular-way/source-ts.md'
+  };
 
-  pageTitle = 'Angular way';
-  mdIntro = 'assets/docs/basic/angular-way/intro.md';
-  mdHTML = 'assets/docs/basic/angular-way/source-html.md';
-  mdTSV1 = 'assets/docs/basic/angular-way/source-ts.md';
+  private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
-  dtOptions: Config = {};
-  persons: Person[] = [];
-
-  // We use this trigger because fetching the list of persons can be quite long,
-  // thus we ensure the data is fetched before rendering
-  dtTrigger: Subject<any> = new Subject<any>();
-
-  constructor(private httpClient: HttpClient) { }
+  readonly persons = signal<Person[]>([]);
+  readonly dtOptions: Config = {
+    pagingType: 'full_numbers',
+    pageLength: 2
+  };
+  /** Renders the table on demand, after the rows are in the DOM. */
+  readonly dtTrigger = new Subject<ADTSettings>();
 
   ngOnInit(): void {
-    this.dtOptions = {
-      pagingType: 'full_numbers',
-      pageLength: 2
-    };
-    this.httpClient.get<Person[]>('data/data.json')
-      .subscribe(data => {
-        this.persons = (data as any).data;
-        // Calling the DT trigger to manually render the table
-        this.dtTrigger.next(null);
+    this.http
+      .get<{ data: Person[] }>('data/data.json')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(response => {
+        this.persons.set(response.data);
+        afterNextRender(() => this.dtTrigger.next(this.dtOptions), { injector: this.injector });
       });
   }
 
   ngOnDestroy(): void {
-    // Do not forget to unsubscribe the event
     this.dtTrigger.unsubscribe();
   }
 }

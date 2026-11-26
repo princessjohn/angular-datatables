@@ -1,54 +1,40 @@
+import { Component, inject } from '@angular/core';
 import { CurrencyPipe, UpperCasePipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+
 import { ADTSettings } from '../../../../lib/src/models/settings';
-import {BaseDemoComponent} from "../base-demo/base-demo.component";
-import {DataTablesModule} from "../../../../lib";
+import { DataTablesModule } from '../../../../lib';
+import { BaseDemoComponent } from '../base-demo/base-demo.component';
+import { DemoDocs } from '../base-demo/demo-docs';
 
 @Component({
-    selector: 'app-using-ng-pipe',
-    templateUrl: './using-ng-pipe.component.html',
-  imports:[BaseDemoComponent, DataTablesModule]
+  selector: 'app-using-ng-pipe',
+  templateUrl: './using-ng-pipe.component.html',
+  imports: [BaseDemoComponent, DataTablesModule],
+  providers: [CurrencyPipe, UpperCasePipe]
 })
-export class UsingNgPipeComponent implements OnInit {
+export class UsingNgPipeComponent {
+  readonly pageTitle = 'Using Angular Pipe';
+  protected readonly docs: DemoDocs = {
+    intro: 'assets/docs/advanced/using-ng-pipe/intro.md',
+    html: 'assets/docs/advanced/using-ng-pipe/source-html.md',
+    ts: 'assets/docs/advanced/using-ng-pipe/source-ts.md',
+    tsV1: 'assets/docs/advanced/using-ng-pipe/source-ts-dtv1.md'
+  };
 
-  constructor(
-    private pipeInstance: UpperCasePipe,
-    public pipeCurrencyInstance: CurrencyPipe
-  ) { }
+  private readonly upperCase = inject(UpperCasePipe);
+  readonly pipeCurrencyInstance = inject(CurrencyPipe);
 
-  pageTitle = 'Using Angular Pipe';
-  mdIntro = 'assets/docs/advanced/using-ng-pipe/intro.md';
-  mdHTML = 'assets/docs/advanced/using-ng-pipe/source-html.md';
-  mdTSV1 = 'assets/docs/advanced/using-ng-pipe/source-ts-dtv1.md';
-  mdTS = 'assets/docs/advanced/using-ng-pipe/source-ts.md';
-
-
-  dtOptions: ADTSettings = {};
-
-  ngOnInit(): void {
-
-    this.dtOptions = {
-      ajax: 'data/data.json',
-      columns: [
-        {
-          title: 'Id (Money)',
-          data: 'id',
-          ngPipeInstance: this.pipeCurrencyInstance,
-          ngPipeArgs: ['USD','symbol']
-        },
-        {
-          title: 'First name',
-          data: 'firstName',
-          ngPipeInstance: this.pipeInstance
-        },
-        {
-          title: 'Last name',
-          data: 'lastName',
-          ngPipeInstance: this.pipeInstance
-        }
-      ]
-    };
-
-  }
-
+  readonly dtOptions: ADTSettings = {
+    ajax: 'data/data.json',
+    columns: [
+      {
+        title: 'Id (Money)',
+        data: 'id',
+        ngPipeInstance: this.pipeCurrencyInstance,
+        ngPipeArgs: ['USD', 'symbol']
+      },
+      { title: 'First name', data: 'firstName', ngPipeInstance: this.upperCase },
+      { title: 'Last name', data: 'lastName', ngPipeInstance: this.upperCase }
+    ]
+  };
 }

@@ -1,58 +1,31 @@
-> Deprecation of "Angular way" usage
+## My table does not show a changed value
 
-This was done to address few issues:
+Angular 22 apps run without zone.js by default. DataTables calls `rowCallback`, `ajax` and button actions from outside Angular, so keep any value your template shows in a signal and call `set` or `update` on it. The [row click example](#/advanced/row-click-event) does this.
 
-1. The usage of `*ngFor` and setting AJAX callback's `data` property as empty, we're essentially tricking the library to consider "non-existent" data. (non-existent because AJAX callback is called with empty array and totalRecords* values don't match)
+## My table does not change when I change `dtOptions`
 
-2. It breaks DT extensions that perform additional data processing like exporting tabular data to a PDF or CSV, etc.
+DataTables reads the options once. Call `destroy()` on the instance, then emit new options on `dtTrigger`, as in the [rerender example](#/advanced/rerender).
 
-We have introduced better ways to allow same level of control over rendering your data via [TemplateRef](https://l-lin.github.io/angular-datatables/#/advanced/using-template-ref) and [Pipes](https://l-lin.github.io/angular-datatables/#/advanced/using-pipe)
+## DataTables warning: Cannot reinitialise DataTable
 
-> Error encountered resolving symbol values statically.
+This happens when a table that already exists is initialised again with other options. Destroy it first, or add `destroy: true` to `dtOptions`. See [DataTables tech note 3](https://datatables.net/manual/tech-notes/3).
 
-Please update your `tsconfig.json` as shown below. For more info, check the GitHub issue [here](https://github.com/l-lin/angular-datatables/issues/937)
+## DataTables warning: Requested unknown parameter
 
-```json
-{
-  "compilerOptions": {
-    ...
-    "paths": {
-      "@angular/*": [
-        "../node_modules/@angular/*"
-      ]
-    }
-  }
-}
-```
+A column in `dtOptions` names a property that the data does not have. Compare your response with the [quickstart example](#/basic/with-ajax) and read [DataTables tech note 4](https://datatables.net/manual/tech-notes/4).
 
-> Columns do not resize when using ColReorder extension
+## Why is the "Angular way" deprecated?
 
-Grab a copy of [this](https://github.com/shanmukhateja/adt-resize-col-demo) project, update it to suit your needs and see if it works.
-If it won't work, check these similar issues:
-- [#1496](https://github.com/l-lin/angular-datatables/issues/1496)
-- [#1485](https://github.com/l-lin/angular-datatables/issues/1485)
+That approach renders the rows with `@for` and gives DataTables an empty `data` array, so DataTables does not know about the rows. Extensions that read the data, such as the PDF and CSV exports, then fail. Use [TemplateRef](#/advanced/using-template-ref) or [pipes](#/advanced/using-pipe) to control how cells look.
 
-If it still didn't work, open a GitHub [issue](https://github.com/l-lin/angular-datatables/issues/new) and we'll look into it. 
+## Columns do not resize when I use ColReorder
 
-> Column data doesn't move with column header when re-ordering
+Compare your project with [this example project](https://github.com/shanmukhateja/adt-resize-col-demo), and see issues [#1496](https://github.com/l-lin/angular-datatables/issues/1496) and [#1485](https://github.com/l-lin/angular-datatables/issues/1485).
 
-It could be many things but in general it could be because you're using "Angular way" to display data. In this case, look at the suggested changes on this [comment](https://github.com/l-lin/angular-datatables/issues/1496#issuecomment-764692564) 
+## The column data does not move when I reorder the headers
 
-> 'Warning: Unable to fully load <project> for sourcemap flattening; ENOENT: no such file or directory* '
+This usually happens with the deprecated "Angular way". See [this explanation](https://github.com/l-lin/angular-datatables/issues/1496#issuecomment-764692564).
 
-This has been fixed in newer version of `angular-datatables`. You can find latest releases for your project's Angular version on [Releases](https://github.com/l-lin/angular-datatables/releases) page.
+## The screen is blank when I use `visible: true` with TemplateRef or pipes
 
-> 'DataTables warning: table id=xx - Cannot reinitialise DataTable. For more information about this error, please see http://datatables.net/tn/3*'
-
-This error occurs when you're trying to change `dtOptions` on a table which has been previously initialised by DataTables.
-If you're using a shared table component, just call `destroy()` method on `ngOnDestroy` of the component.
-If you're using DataTables v1.10.4 or later, you can add `destroy: true` to `dtOptions` when initialising the table to let the table be destroyed automatically when new changes arrive. 
-
-> 'DataTables warning (table id = x): Requested unknown parameter y from the data source for row z* http://datatables.net/tn/4' or similar
-
-This usually occurs when your `dtOptions` are configured incorrectly. Make sure your AJAX response matches to our AJAX example [here](http://localhost:4200/#/basic/with-ajax). 
-We highly recommend checking out DataTables.net [documentation](https://datatables.net/manual/tech-notes/4) on this issue for more troubleshooting information. 
-
-> Blank screen when using `visible: true` on TemplateRef or Pipes
-
-This is a known issue with the library. Please upgrade to atleast [v15.0.1](https://github.com/l-lin/angular-datatables/releases/tag/v15.0.1) for the fix.
+This was fixed in [version 15.0.1](https://github.com/l-lin/angular-datatables/releases/tag/v15.0.1). Upgrade to that version or later.

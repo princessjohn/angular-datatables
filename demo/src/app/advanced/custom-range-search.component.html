@@ -1,17 +1,14 @@
-<ng-template #preview>
-  <form (submit)="filterById()">
+<app-base-demo [pageTitle]="pageTitle" [docs]="docs">
+  <form class="toolbar-form" (submit)="filterById($event)">
     <label>
-      Min
-      <input type="number" name="min" id="min" [(ngModel)]="min" />
+      Min ID
+      <input type="number" id="min" [formField]="rangeForm.min" />
     </label>
     <label>
-      Max
-      <input type="number" name="max" id="max" [(ngModel)]="max" />
+      Max ID
+      <input type="number" id="max" [formField]="rangeForm.max" />
     </label>
-    <button class="btn btn-primary" type="submit">Filter by ID</button>
+    <button class="button" type="submit">Filter by ID</button>
   </form>
-  <br />
   <table datatable [dtOptions]="dtOptions" class="row-border hover"></table>
-</ng-template>
-<app-base-demo [pageTitle]="pageTitle" [mdIntro]="mdIntro" [mdHTML]="mdHTML" [mdTS]="mdTS" [mdTSV1]="mdTSV1" [template]="preview">
 </app-base-demo>
